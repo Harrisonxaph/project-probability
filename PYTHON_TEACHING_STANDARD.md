@@ -1,0 +1,4 @@
+# Python authoring
+Start with one labelled slip. In `result = "Heads"`, read the quoted text first. Bind it to result. Removing quotes asks Python to find another name. Removing the assignment leaves no stored answer.
+Add an import before using the module. Separate values with commas inside square brackets. A dot finds a function and parentheses supply arguments. Show selection, return, storage and printing as distinct operations. Explain each change and failure before independent work.
+For new lessons provide short executable examples and repeatable fixtures. Keep commentary paired to the highlighted line. Expose state before and after each instruction. Test alternate names and avoid matching a model solution string. Future loop examples must explain zero-based indices, indentation and condition checks before counting.

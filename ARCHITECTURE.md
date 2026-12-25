@@ -1,0 +1,9 @@
+# Static architecture
+build.js copies src and pinned interpreter assets to dist. No secrets or backend. The shell fetches records.json before enabling controls. A content-keyed service worker precaches core assets. Runtime requests cache on first use. Keep the worker scope on a dedicated origin. Bump the cache when changing runtime assets.
+
+- index.html and style.css own structure, focus, 44px controls, reduced motion and stacking below 951px. art.js draws inline SVG, with text equivalents.
+- app.js owns session state, dialogs and event wiring. A trial is {experiment, mode, items, seed, value}. A null seed denotes a browser sample. Last 50 session entries are replayable and all export.
+- model.js owns validation, evidence scoring and trace construction. Each step is [zero-based source line, title, explanation]. A new draw replaces current playback. Inspector history is derived from the visible prefix.
+- reference.py generates rows indexed by seed, with coin string and die integer. Only the result and runtime are recorded. Intermediate explanations are authored, not interpreter instrumentation.
+- worker.js loads Pyodide on demand. A fresh dedicated worker checks the Python AST, limits input to 800 characters and simple statements, exposes a scoped Random instance via a restricted import, compiles and executes each statement and snapshots state. The browser terminates it on stop, navigation or timeout (45 seconds). No learner source enters fetch or persistence. No hard browser memory ceiling. This teaching subset is not a security boundary for hostile multi-user hosting.
+- localStorage holds one versioned progress document. Export before clearing site data. No cross-device synchronization or concurrent-tab merge.

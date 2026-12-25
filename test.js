@@ -1,0 +1,165 @@
+import { chromium, webkit } from "playwright";
+import assert from "node:assert/strict";
+import { chance, choices, score, restore, trace } from "./src/model.js";
+import { mkdirSync, existsSync } from "node:fs";
+import { spawn } from "node:child_process";
+assert.equal(chance(0, 1), 0);
+assert.equal(chance(1, 1), 1);
+for (const a of [
+  [0, 0],
+  [2, 1],
+  [-1, 1],
+  [NaN, 5],
+  [1, Infinity],
+])
+  assert.throws(() => chance(...a));
+for (const s of ["", ",", "A,", "A,,B"]) assert.throws(() => choices(s));
+assert.equal(
+  score([{ kind: "Multiple choice", ok: true, topic: "Lists" }], "Lists"),
+  1,
+);
+assert.equal(
+  score([{ kind: "Transfer", ok: false, topic: "Lists" }], "Lists"),
+  0,
+);
+assert.throws(() => restore('{"version":0}'));
+assert.equal(trace(0, ["Heads", "Tails"], 42, "Heads").steps.length, 8);
+const server = spawn(
+  "python3",
+  ["-m", "http.server", "8051", "--bind", "127.0.0.1", "-d", "dist"],
+  { stdio: "ignore" },
+);
+mkdirSync("docs", { recursive: true });
+try {
+  for (const engine of [chromium, ...(process.env.WEBKIT ? [webkit] : [])]) {
+    const b = await engine.launch(
+      engine === chromium && existsSync("/usr/bin/chromium")
+        ? { executablePath: "/usr/bin/chromium" }
+        : engine === webkit
+          ? { executablePath: process.env.WEBKIT_PATH }
+          : {},
+    );
+    try {
+      const p = await b.newPage({ reducedMotion: "reduce" });
+      const errors = [];
+      p.on("pageerror", (e) => errors.push(e));
+      p.on("console", (m) => {
+        if (m.type() === "error") console.log(m.text().slice(0, 200));
+      });
+      p.on("dialog", (d) => d.accept());
+      await p.goto("http://127.0.0.1:8051");
+      await p.waitForSelector("#title:not(:empty)");
+      for (const width of [375, 390, 430, 768, 820, 1024, 1440, 844]) {
+        await p.setViewportSize({ width, height: width === 844 ? 390 : 940 });
+        assert(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+        );
+        if ([375, 820, 1440].includes(width) && engine === chromium)
+          await p.screenshot({
+            path: "docs/" + width + ".png",
+            fullPage: true,
+          });
+      }
+      await p.setViewportSize({ width: 390, height: 844 });
+      const click = (s) => p.click(s),
+        text = (s) => p.innerText(s),
+        button = (name) => p.getByRole("button", { name, exact: true }).click();
+      await p.focus("#flip");
+      await p.keyboard.press("Enter");
+      assert.equal(
+        await p.locator("#object").evaluate((x) => x.getAnimations().length),
+        0,
+      );
+      await click("#options");
+      await p.fill("#seed", "42");
+      await button("Apply and draw");
+      assert.equal(await text("#outcome"), "Heads");
+      for (let i = 0; i < 7; i++) await click("#next");
+      await click("summary");
+      assert.match(
+        await text("#state"),
+        /str.*previously undefined.\nOutput ·?\s*• Heads/,
+      );
+      await click("#prev");
+      assert.match(await text("#state"), /nothing printed/);
+      await click("#restart");
+      assert.match(await text("#state"), /not assigned/);
+      await click("#tabs button:nth-child(2)");
+      await click("#flip");
+      assert.equal(await text("#outcome"), "6");
+      await click("#tabs button:nth-child(3)");
+      await p.fill("#labels", "A");
+      await button("Apply and draw");
+      assert.equal(await text("#outcome"), "A");
+      await click("#guide");
+      await button("Next lesson →");
+      await click("#close");
+      await click("#menu");
+      await button("Python Workshop");
+      async function run(pattern) {
+        await button("Run Python");
+        await p.waitForFunction(
+          () =>
+            !document.querySelector("#report").innerText.startsWith("Loading"),
+          null,
+          { timeout: 50000 },
+        );
+        console.log(await text("#report"));
+        assert.match(await text("#report"), pattern);
+      }
+      await run(/separate|exactly/);
+      await p.fill(
+        "textarea",
+        'import random\nx = random.choice(["Red", "Blue"])\nprint(x)',
+      );
+      await run(/Passed/);
+      await click("#forward");
+      assert.match(await text("#frame"), /str · 'Blue'/);
+      await button("Implement");
+      await p.fill(
+        "textarea",
+        'import random\nface = random.choice(["Heads", "Tails"])\nprint(face)',
+      );
+      await run(/Passed/);
+      await click("#close");
+      await p.waitForFunction(() =>
+        document
+          .querySelector("#offline")
+          .textContent.includes("available offline"),
+      );
+      await p.context().setOffline(true);
+      await p.reload();
+      await click("#menu");
+      await button("Learning Progress");
+      assert.match(await text("article"), /Function calls · 6/);
+      assert.match(await text("article"), /lesson 2 of 9/);
+      assert.match(await text("article"), /Lists · 5/);
+      const dl = p.waitForEvent("download");
+      await button("Export JSON");
+      const file = await (await dl).path();
+      await button("Reset progress");
+      assert.match(await text("article"), /Lists · 0/);
+      await p.setInputFiles("#file", file);
+      await p.waitForFunction(() =>
+        document.querySelector("article").innerText.includes("Lists · 5"),
+      );
+      await click("#close");
+      await click("#menu");
+      await button("Python Workshop");
+      await button("Transfer");
+      await p.fill(
+        "textarea",
+        'import random\nx = random.choice(["Oak", "Ash", "Elm"])\nprint(x)',
+      );
+      await run(/Passed/);
+      assert.deepEqual(errors, []);
+      console.log(engine.name(), "passed");
+    } finally {
+      await b.close();
+    }
+  }
+} finally {
+  server.kill();
+}

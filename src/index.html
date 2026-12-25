@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><meta name="theme-color" content="#090c19" /><link
+    rel="icon"
+    href="data:,"
+  /><title>Project Odds • Probability Arcade</title
+  ><link rel="stylesheet" href="style.css" />
+  <header>
+    <div class="wrap">
+      <strong
+        ><svg width="36" height="38" viewBox="0 0 36 38" aria-hidden="true">
+          <path fill="#ab91ff" d="M18 0 35 9 18 18 1 9Z" />
+          <path fill="#8054fc" d="M1 11 17 20V38L1 29Z" />
+          <path fill="#583adb" d="M35 11 19 20V38L35 29Z" />
+          <g fill="white">
+            <ellipse cx="18" cy="9" rx="4" ry="2.5" />
+            <circle cx="6" cy="19" r="2" />
+            <circle cx="12" cy="29" r="2" />
+            <circle cx="27" cy="24" r="2" />
+            <circle cx="23" cy="31" r="1.8" />
+            <circle cx="31" cy="17" r="1.8" />
+          </g></svg
+        >Project Odds</strong
+      >
+      <nav>
+        <button id="lab" class="on">Laboratory</button
+        ><button id="work">Python Workshop</button
+        ><button id="progress">Progress</button>
+      </nav>
+      <button id="menu" aria-label="All spaces and settings">☰</button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div class="eyebrow">AI ENGINEERING ACADEMY <span>/</span> LAB 01</div>
+    <h1>Probability Arcade</h1>
+    <div class="row">
+      <p id="intro">
+        You can name both sides of a coin. Can you know which one will land face
+        up?
+      </p>
+      <button id="guide">Start here →</button>
+    </div>
+    <div class="panels">
+      <section id="experiment">
+        <div id="tabs" class="row">
+          <button>◉ &nbsp;Coin</button><button>⚄ &nbsp;Die</button
+          ><button>✦ &nbsp;Custom</button>
+        </div>
+        <div id="scene">
+          <div id="orbits"></div>
+          <div id="object"></div>
+          <strong id="outcome" aria-live="polite"></strong>
+        </div>
+        <div class="actions">
+          <button class="primary" id="flip">Flip coin</button
+          ><button id="options" aria-label="Experiment settings">☷</button>
+        </div>
+        <div id="history"></div>
+      </section>
+      <section id="python">
+        <div class="row head">
+          <b><span class="purple">&lt;/&gt;</span> Python inspector</b
+          ><button id="mode"></button>
+        </div>
+        <div id="code"></div>
+        <div id="controls">
+          <button aria-label="Restart" id="restart">↺</button
+          ><button aria-label="Previous step" id="prev">◀︎</button
+          ><button id="play">▷ Play</button
+          ><button aria-label="Next step" id="next">Step ▷</button
+          ><select aria-label="Playback speed" id="speed">
+            <option>1×</option>
+            <option>2×</option>
+            <option>0.5×</option>
+          </select>
+        </div>
+        <div class="explain" aria-live="polite">
+          <small id="counter"></small>
+          <h2 id="title"></h2>
+          <div id="comment"></div>
+        </div>
+        <details>
+          <summary>Variables &amp; output</summary>
+          <div id="state"></div>
+        </details>
+      </section>
+    </div>
+    <div class="row bottom">
+      <button id="math">∑ &nbsp; Inspect the maths</button
+      ><button id="lesson">Lesson path →</button>
+    </div>
+    <footer>
+      PROJECT ODDS &nbsp; / &nbsp; BUILD 05 &nbsp; / &nbsp; CATALOGUE 25
+      <span id="offline"></span>
+    </footer>
+  </main>
+  <dialog>
+    <div class="row">
+      <h2 id="heading"></h2>
+      <button id="close" aria-label="Close">✕</button>
+    </div>
+    <article></article>
+  </dialog>
+  <script type="module" src="app.js"></script>
+</html>

@@ -8,3 +8,8 @@ Foundation and first randomness sequence implemented. Future milestones remain g
 - Local Python and Chromium/WebKit emulation checks passed. See TESTING.md. No hardware, assistive technology, learner study, native Windows or deployed-origin qualification.
 
 Limitations include a finite replay bank, restricted Python grammar, optional runtime cache eviction, local evidence that cannot verify authorship and no hard memory quota. Progress resumes by lesson. Trial history and unsaved editor text stay in the session. M2 should add repeatable loop inspection and batch controls.
+
+## M2 repeated experiments
+Three lessons teach range, zero-based indices, counters, comparisons and indentation. A recorded CPython trace syncs the line, coin, condition and values. The browser worker runs seeded batches up to 100,000, compares results and replays or exports individual trials. The restricted workshop checks a broken tally, an independent count and a robot warning transfer exercise. Resume stores the M2 lesson separately in the backwards-compatible version 1 progress record. The batch history stays in memory.
+
+Next milestone is M3, Probability Calculator.

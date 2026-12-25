@@ -1,3 +1,4 @@
+import { repetition } from "./repetition.js";
 import { coin, die } from "./art.js";
 import {
   trace,
@@ -42,7 +43,13 @@ function save() {
   }
 }
 function log(i, kind, ok = true, note = "") {
-  p.events.push({ topic: topics[i], kind, ok, note, time: Date.now() });
+  p.events.push({
+    topic: typeof i === "string" ? i : topics[i],
+    kind,
+    ok,
+    note,
+    time: Date.now(),
+  });
   save();
 }
 function pause() {
@@ -55,7 +62,13 @@ function stop() {
   worker?.terminate();
   worker = null;
 }
+let cleanup;
+function endActivity() {
+  cleanup?.();
+  cleanup = undefined;
+}
 function show(title, html) {
+  endActivity();
   pause();
   stop();
   $("heading").textContent = title;
@@ -64,7 +77,10 @@ function show(title, html) {
   dialog.scrollTop = 0;
 }
 $("close").onclick = () => dialog.close();
-dialog.onclose = stop;
+dialog.onclose = () => {
+  stop();
+  endActivity();
+};
 function buttons(list) {
   for (const [label, fn] of list) {
     const b = document.createElement("button");
@@ -514,6 +530,25 @@ function predict() {
     ]),
   );
 }
+function repeated() {
+  repetition({
+    show,
+    body,
+    buttons,
+    log,
+    download,
+    work,
+    onCleanup: (fn) => {
+      cleanup = fn;
+    },
+    resume: p.repeatLesson ?? 0,
+    remember: (stage) => {
+      p.repeatLesson = stage;
+      save();
+    },
+  });
+}
+$("repeated").onclick = repeated;
 $("lesson").onclick = () => path();
 $("guide").onclick = () => path(0);
 $("lab").onclick = () => path();
@@ -521,9 +556,19 @@ function work(
   task = 0,
   source = task === 0
     ? 'import random\ncolor = random.choice(["Red" "Blue"])\nprint(color)'
-    : "",
+    : task === 4
+      ? 'heads = 0\nfor result in flips:\n    if result == "Heads":\n        heads += 1\n    print(heads)'
+      : "",
 ) {
-  const tasks = ["Repair", "Implement", "Transfer", "Free practice"];
+  const tasks = [
+    "Repair",
+    "Implement",
+    "Transfer",
+    "Free practice",
+    "Repair tally",
+    "Write tally",
+    "Count warnings",
+  ];
   show(
     "Python Workshop",
     "Local CPython via Pyodide · optional download on first run (~14 MB). Code stays here. Practice supports the lesson syntax only.\n",
@@ -539,6 +584,9 @@ function work(
         "From memory, import the tool, select once from Heads and Tails, store the answer and print it.",
         "A botanist needs one random tree from Oak, Ash and Elm. Write the whole program. Store and print one choice.",
         "Try import random, assignments, lists, choice, randint, seed and print. Each run starts at seed 0.",
+        "Python already has a list called flips. In for result in flips, result takes each string from that list in order. Repair the indentation so print runs once at the end.",
+        "Python provides flips. Use a loop and a counter to count Heads. Print the final tally once, even if flips is empty.",
+        'A test robot provides readings, a list of strings such as "OK" and "WARN". Count the WARN entries and print one total. Each warning is a test observation.',
       ][task] +
       '<textarea aria-label="Python code" spellcheck="false" autocapitalize="off" autocorrect="off" rows="6" maxlength="800"></textarea><div role="status" id="report"></div>',
   );
@@ -571,10 +619,12 @@ function work(
           const helped = assisted.has(task);
           if (task !== 3 && !err.startsWith("Runtime unavailable"))
             log(
-              task === 0 ? 3 : 4,
+              task >= 4 ? "Loops and counters" : task === 0 ? 3 : 4,
               helped
                 ? "Assisted coding"
-                : ["Debugging", "Independent coding", "Transfer"][task],
+                : ["Debugging", "Independent coding", "Transfer"][
+                    task >= 4 ? task - 4 : task
+                  ],
               ok,
               err,
             );
@@ -585,10 +635,14 @@ function work(
               (ok
                 ? task === 3
                   ? "Ran locally."
-                  : "Passed 12 seeded checks." +
+                  : (task >= 4
+                      ? "Passed five input cases."
+                      : "Passed 12 seeded checks.") +
                     (helped ? " Assisted practice." : "")
                 : err +
-                  '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.'),
+                  (task >= 4
+                    ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
+                    : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
           );
           if (frames?.length) inspectFrames(frames);
         };
@@ -607,7 +661,9 @@ function work(
       () => {
         assisted.add(task);
         report.textContent =
-          "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
+          task >= 4
+            ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
+            : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
       },
     ],
     ["Lessons", () => path()],
@@ -657,6 +713,9 @@ function progress() {
   );
   buttons([
     ["Resume", () => path()],
+    ...(p.repeatLesson === undefined
+      ? []
+      : [["Resume repeated experiments", repeated]]),
     ["Export JSON", () => download(p, "odds-progress")],
     ["Import JSON", () => $("file").click()],
     [
@@ -693,6 +752,7 @@ $("menu").onclick = () => {
   buttons([
     ["Start here", () => path(0)],
     ["Experiment Laboratory", () => dialog.close()],
+    ["Repeated experiments", repeated],
     ["Python Workshop", () => work()],
     ["Mathematics Workshop", $("math").onclick],
     ["Engineering Challenges", () => work(1)],
@@ -700,7 +760,10 @@ $("menu").onclick = () => {
       "Knowledge Library",
       () => {
         show("Knowledge Library", "");
-        buttons(topics.map((s, i) => [s, () => path(i)]));
+        buttons([
+          ...topics.slice(0, 9).map((s, i) => [s, () => path(i)]),
+          ["Loops and counters", repeated],
+        ]);
       },
     ],
     ["Learning Progress", progress],

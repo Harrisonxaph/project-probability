@@ -8,6 +8,7 @@ export const topics = [
   "Equal chances",
   "Reproducibility",
   "AI sampling",
+  "Loops and counters",
 ];
 export const levels = {
   Viewed: 1,
@@ -29,6 +30,10 @@ export function restore(raw) {
     !Number.isInteger(p.lesson) ||
     p.lesson < 0 ||
     p.lesson > 8 ||
+    (p.repeatLesson !== undefined &&
+      (!Number.isInteger(p.repeatLesson) ||
+        p.repeatLesson < 0 ||
+        p.repeatLesson > 2)) ||
     !Array.isArray(p.events) ||
     !p.events.every(
       (e) =>

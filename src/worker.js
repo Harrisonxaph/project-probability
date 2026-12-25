@@ -16,14 +16,29 @@ def evaluate():
     if len(source)>800:
         raise ValueError("Keep the example under 800 characters.")
     tree=ast.parse(source)
+    extra=(ast.For,ast.If,ast.Compare,ast.Eq,ast.AugAssign,ast.Add)
     for node in ast.walk(tree):
-        if not isinstance(node,(ast.Module,ast.Import,ast.alias,ast.Name,ast.Load,ast.Store,ast.Assign,ast.Call,ast.Expr,ast.List,ast.BinOp,ast.Div,ast.Constant,ast.Attribute)):
+        if not isinstance(node,(ast.Module,ast.Import,ast.alias,ast.Name,ast.Load,ast.Store,ast.Assign,ast.Call,ast.Expr,ast.List,ast.BinOp,ast.Div,ast.Constant,ast.Attribute)+(extra if task>=3 else ())):
             raise ValueError("Use simple assignments, lists, imports and calls in this workshop.")
+        if isinstance(node,ast.AugAssign) and not (
+            isinstance(node.target,ast.Name) and isinstance(node.value,ast.Constant)
+            and type(node.value.value) is int and node.value.value==1
+        ):
+            raise ValueError("Use a named counter followed by += 1.")
+        if isinstance(node,ast.For):
+            valid_list = isinstance(node.iter,ast.Name) and node.iter.id in ('flips','readings')
+            valid_range = (isinstance(node.iter,ast.Call) and isinstance(node.iter.func,ast.Name)
+                and node.iter.func.id=='range' and len(node.iter.args)==1
+                and isinstance(node.iter.args[0],ast.Constant)
+                and type(node.iter.args[0].value) is int and 0<=node.iter.args[0].value<=20)
+            if (node not in tree.body or not isinstance(node.target,ast.Name)
+                or node.orelse or not (valid_list or valid_range)):
+                raise ValueError("Use one-level loops over flips, readings or range(0 to 20).")
         if isinstance(node,ast.List) and not all(isinstance(x,ast.Constant) for x in node.elts):
             raise ValueError("Use literal values inside your list here.")
         if isinstance(node,ast.alias) and (node.name!='random' or node.asname):
             raise ValueError("Only import random here.")
-        if isinstance(node,ast.Name) and (node.id.startswith('_') or isinstance(node.ctx,ast.Store) and node.id in ('print','random')):
+        if isinstance(node,ast.Name) and (node.id.startswith('_') or isinstance(node.ctx,ast.Store) and node.id in ('print','random','range','flips','readings')):
             raise ValueError("Choose a plain variable name such as result.")
         if isinstance(node,ast.Assign) and any(not isinstance(t,ast.Name) for t in node.targets):
             raise ValueError("Assign to a variable name.")
@@ -31,14 +46,18 @@ def evaluate():
             raise ValueError("Leave the seed to the checker so it can test different draws.")
         if isinstance(node,ast.Attribute) and (not isinstance(node.value,ast.Name) or node.value.id!='random' or node.attr not in ('seed','choice','randint')):
             raise ValueError("Try random.choice, random.randint or random.seed.")
-        if isinstance(node,ast.Call) and not (isinstance(node.func,ast.Attribute) or isinstance(node.func,ast.Name) and node.func.id=='print'):
+        if isinstance(node,ast.Call) and not (isinstance(node.func,ast.Attribute) or isinstance(node.func,ast.Name) and node.func.id in ('print','range')):
             raise ValueError("Call print or a function inside random.")
     if not tree.body:
         raise ValueError("Write an instruction first.")
     frames=[]
     def snapshot():
         return {k:('module' if k=='random' else type(v).__name__+' · '+repr(v)[:120]) for k,v in state.items() if not k.startswith('_')}
-    for seed in range(12):
+    target, other = ('WARN','OK') if task==6 else ('Heads','Tails')
+    cases = [[other,target,target],[],[other]*3,[target]*4,[target,other]]
+    if task>=4 and not any(isinstance(n,ast.For) for n in tree.body):
+        raise ValueError("Use a for loop to visit each entry.")
+    for seed in range(len(cases) if task>=4 else 12):
         rng=random.Random(seed)
         calls=[]
         def choose(values):
@@ -47,7 +66,13 @@ def evaluate():
             return answer
         module=types.SimpleNamespace(choice=choose,randint=rng.randint,seed=rng.seed)
         output=io.StringIO()
-        state={'__builtins__':{'print':print,'__import__':lambda *args:module}}
+        def small_range(n):
+            if type(n) is not int or not 0<=n<=20:
+                raise ValueError("Use a whole number from 0 to 20 for range.")
+            return range(n)
+        state={'__builtins__':{'print':print,'range':small_range,'__import__':lambda *args:module}}
+        if task>=4:
+            state['readings' if task==6 else 'flips']=cases[seed]
         with contextlib.redirect_stdout(output):
             for stmt in tree.body:
                 before=snapshot()
@@ -58,6 +83,11 @@ def evaluate():
             first=output.getvalue()
         if task==3:
             break
+        if task>=4:
+            expected_count=cases[seed].count(target)
+            if output.getvalue()!=str(expected_count)+chr(10):
+                return [first,False,f"For {cases[seed]}, print {expected_count} once after the loop.",frames]
+            continue
         expected=['Red','Blue'] if task==0 else ['Heads','Tails'] if task==1 else ['Oak','Ash','Elm']
         error=''
         if len(calls)!=1:

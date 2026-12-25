@@ -1,14 +1,7 @@
+import { probabilityCalculator } from "./probability.js";
 import { repetition } from "./repetition.js";
 import { coin, die } from "./art.js";
-import {
-  trace,
-  topics,
-  levels,
-  score,
-  restore,
-  chance,
-  choices,
-} from "./model.js";
+import { trace, topics, levels, score, restore, choices } from "./model.js";
 const $ = (id) => document.getElementById(id);
 const dialog = document.querySelector("dialog"),
   body = document.querySelector("article");
@@ -363,33 +356,24 @@ function records() {
     ]);
 }
 $("math").onclick = () => {
-  const a = items(),
-    target = run.value ?? a[0],
-    count = a.filter((x) => x === target).length;
-  show(
-    "What are the chances?",
-    `Count the slots that give you the label you want. Compare that with all the slots.\n\n<b>${esc(a.join(" · "))}</b>\n${esc(target)} appears in ${count} of ${a.length} slots. Each position must be equally likely. A weighted die needs different maths.\n\nP(A) means the chance of event A (getting ${esc(target)}). The slash means divide.\n<label>Matching slots<input type="range" id="matches" min="0" max="${a.length}" value="${count}"></label><meter id="meter"></meter><div id="ratio"></div>Change the hypothetical count above. Zero means impossible and one as a probability means certain. A fair coin still has two equal chances after five tails.\n`,
-  );
-  $("matches").oninput = () => {
-    const n = +$("matches").value,
-      v = chance(n, a.length);
-    $("meter").value = v;
-    $("ratio").innerHTML =
-      "P(A) = " +
-      n +
-      " / " +
-      a.length +
-      " ≈ " +
-      v.toFixed(4) +
-      " ≈ " +
-      (100 * v).toFixed(2) +
-      "%\nMultiply by 100 for percent. Display rounded.\n<code>probability = " +
-      n +
-      " / " +
-      a.length +
-      "</code>\nPython stores the division result as a float (a number with a decimal point).";
-  };
-  $("matches").oninput();
+  const slots = items();
+  const target = run.value ?? slots[0];
+  log("Observed proportions", "Viewed");
+  probabilityCalculator({
+    show,
+    body,
+    buttons,
+    log,
+    work,
+    onCleanup: (fn) => {
+      cleanup = fn;
+    },
+    initial: {
+      numerator: slots.filter((slot) => slot === target).length,
+      denominator: slots.length,
+    },
+    context: `Starting example · ${target} matches ${slots.filter((slot) => slot === target).length} of ${slots.length} slots in the current experiment.`,
+  });
 };
 start(0);
 const lessons = [
@@ -558,7 +542,9 @@ function work(
     ? 'import random\ncolor = random.choice(["Red" "Blue"])\nprint(color)'
     : task === 4
       ? 'heads = 0\nfor result in flips:\n    if result == "Heads":\n        heads += 1\n    print(heads)'
-      : "",
+      : task === 7
+        ? "probability = total / matches\nprint(probability)"
+        : "",
 ) {
   const tasks = [
     "Repair",
@@ -568,6 +554,8 @@ function work(
     "Repair tally",
     "Write tally",
     "Count warnings",
+    "Repair ratio",
+    "Route completion",
   ];
   show(
     "Python Workshop",
@@ -587,6 +575,8 @@ function work(
         "Python already has a list called flips. In for result in flips, result takes each string from that list in order. Repair the indentation so print runs once at the end.",
         "Python provides flips. Use a loop and a counter to count Heads. Print the final tally once, even if flips is empty.",
         'A test robot provides readings, a list of strings such as "OK" and "WARN". Count the WARN entries and print one total. Each warning is a test observation.',
+        "Python provides matches and total. Repair the order of division so it prints the matching share once.",
+        "Python provides completed and attempted, the counts of robot routes. Write a program that prints the observed completion share as a decimal. The tests all have at least one attempt.",
       ][task] +
       '<textarea aria-label="Python code" spellcheck="false" autocapitalize="off" autocorrect="off" rows="6" maxlength="800"></textarea><div role="status" id="report"></div>',
   );
@@ -619,11 +609,23 @@ function work(
           const helped = assisted.has(task);
           if (task !== 3 && !err.startsWith("Runtime unavailable"))
             log(
-              task >= 4 ? "Loops and counters" : task === 0 ? 3 : 4,
+              task >= 7
+                ? "Division"
+                : task >= 4
+                  ? "Loops and counters"
+                  : task === 0
+                    ? 3
+                    : 4,
               helped
                 ? "Assisted coding"
                 : ["Debugging", "Independent coding", "Transfer"][
-                    task >= 4 ? task - 4 : task
+                    task === 7
+                      ? 0
+                      : task === 8
+                        ? 2
+                        : task >= 4
+                          ? task - 4
+                          : task
                   ],
               ok,
               err,
@@ -635,14 +637,18 @@ function work(
               (ok
                 ? task === 3
                   ? "Ran locally."
-                  : (task >= 4
-                      ? "Passed five input cases."
-                      : "Passed 12 seeded checks.") +
+                  : (task >= 7
+                      ? "Passed four ratio checks."
+                      : task >= 4
+                        ? "Passed five input cases."
+                        : "Passed 12 seeded checks.") +
                     (helped ? " Assisted practice." : "")
                 : err +
-                  (task >= 4
-                    ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
-                    : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
+                  (task >= 7
+                    ? "\nOne completed route out of two gives 1 / 2 = 0.5."
+                    : task >= 4
+                      ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
+                      : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
           );
           if (frames?.length) inspectFrames(frames);
         };
@@ -661,9 +667,11 @@ function work(
       () => {
         assisted.add(task);
         report.textContent =
-          task >= 4
-            ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
-            : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
+          task >= 7
+            ? "Divide the matching count by the total count, then print the result."
+            : task >= 4
+              ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
+              : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
       },
     ],
     ["Lessons", () => path()],
@@ -685,7 +693,11 @@ function progress() {
                 ? "\n<b>Mathematics</b>\n"
                 : i === 7
                   ? "\n<b>AI engineering</b>\n"
-                  : "") +
+                  : i === 9
+                    ? "\n<b>Python practice</b>\n"
+                    : i === 11
+                      ? "\n<b>Mathematics practice</b>\n"
+                      : "") +
             t +
             " · " +
             score(p.events, t) +
@@ -763,6 +775,7 @@ $("menu").onclick = () => {
         buttons([
           ...topics.slice(0, 9).map((s, i) => [s, () => path(i)]),
           ["Loops and counters", repeated],
+          ["Probability Calculator", $("math").onclick],
         ]);
       },
     ],

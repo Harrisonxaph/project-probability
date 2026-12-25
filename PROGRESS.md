@@ -13,3 +13,8 @@ Limitations include a finite replay bank, restricted Python grammar, optional ru
 Three lessons teach range, zero-based indices, counters, comparisons and indentation. A recorded CPython trace syncs the line, coin, condition and values. The browser worker runs seeded batches up to 100,000, compares results and replays or exports individual trials. The restricted workshop checks a broken tally, an independent count and a robot warning transfer exercise. Resume stores the M2 lesson separately in the backwards-compatible version 1 progress record. The batch history stays in memory.
 
 Next milestone is M3, Probability Calculator.
+
+## M3 probability calculator
+The Mathematics Workshop opens from the current Arcade experiment. Learners can edit both counts, enter a decimal or percentage, or adjust the visual share. Exact integer counts remain authoritative while display text rounds to eight decimal places. The visual control uses at most 1,000 steps. A background worker compares expected and observed shares for the same growing, seeded fair-coin simulation. The workshop records a calculation, a Python repair and a robot-route transfer exercise. Mobile verification covers browser emulation.
+
+Next milestone is M4, Distribution Laboratory.

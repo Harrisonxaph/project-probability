@@ -9,3 +9,5 @@ build.js copies src and pinned interpreter assets to dist. No secrets or backend
 - localStorage holds one versioned progress document. Export before clearing site data. No cross-device synchronization or concurrent-tab merge.
 
 M2 adds a separate recorded debugger fixture and a module worker for batch sampling. The worker transfers one byte per result. The UI keeps a bounded session history and only renders the current replay position and recent summaries. Workshop loops run over the exercise input or a bounded range with no nested loops.
+
+M3 adds a pure ratio model, an interactive calculator and a worker that aggregates checkpoints from an M2 coin batch. The ratio model stores integer counts and uses integer arithmetic to format rounded displays. The worker returns one summary per checkpoint. Both the calculator and worker load from the core offline cache. The calculator opens with the current arcade experiment's matching-slot counts.

@@ -10,3 +10,6 @@ Test locally. No mandatory hosted workflow. Never claim viewport emulation estab
 
 ## M2 repeated experiments
 `python3 repetition_reference.py --test` compares the full debugger trace with CPython and verifies 0–9, string and integer state, and all-Heads and all-Tails runs. The browser suite checks deterministic 100,000-trial batches, invalid parameters, one-trial comparison, fast-forward, offline loop replay, resume and genuine local Python. Tally exercises run on five inputs, including empty, all-match, no-match and mixed cases. The suite captures the mobile batch view.
+
+## M3 probability calculator
+The Node checks cover exact conversion, display rounding, endpoints, decimal precision limits, zero totals, invalid ranges and deterministic sample prefixes. The browser suite verifies all four edit paths, preservation of a repeating fraction, invalid-input feedback, a temporary increase in error, the calculation exercise and local Python checks while offline. Chromium captures the mobile calculator and comparison.

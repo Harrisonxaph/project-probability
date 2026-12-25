@@ -9,6 +9,8 @@ export const topics = [
   "Reproducibility",
   "AI sampling",
   "Loops and counters",
+  "Division",
+  "Observed proportions",
 ];
 export const levels = {
   Viewed: 1,

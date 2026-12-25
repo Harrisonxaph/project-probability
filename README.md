@@ -1,1 +1,14 @@
-# project-probability
+# Project Odds
+The Probability and AI Engineering Laboratory · AI Engineering Academy · Build 05 · Catalogue 25
+
+Can you name both sides of a coin before you know which one will land face up? Choose **Start here**, then flip, inspect, and write a draw from memory. The menu opens Python Workshop and local progress on phones.
+
+![Probability Arcade](docs/1440.png)
+[Phone](docs/375.png) · [Tablet](docs/820.png)
+
+## Local use
+With Node 24 and Python 3.12 on PATH as python3, run `npm ci` and `npm start`. Open http://127.0.0.1:8050. Windows users can run `npm run build` followed by `py -m http.server 8050 --bind 127.0.0.1 -d dist`. Static hosting uses npm run build and dist at the origin root. Use HTTPS on phones. No account, API or server-side execution. No public deployment included.
+
+Wait for the offline indicator. Run one workshop example while connected to cache the optional local interpreter. Browser storage can be cleared or evicted, especially in private mode. Export JSON regularly. History is per session.
+
+Read [architecture](ARCHITECTURE.md), [validation](TESTING.md), [scope](PROGRESS.md) and [milestones](ROADMAP.md). M0 and M1 only.

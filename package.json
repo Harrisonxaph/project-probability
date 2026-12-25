@@ -1,0 +1,15 @@
+{
+  "name": "project-odds",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.js",
+    "start": "npm run build && python3 -m http.server 8050 --bind 127.0.0.1 -d dist",
+    "test": "npm run build && python3 reference.py --test && node test.js"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "pyodide": "^0.27.7"
+  }
+}

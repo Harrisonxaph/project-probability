@@ -1,0 +1,806 @@
+import { coin, die } from "./art.js";
+import {
+  trace,
+  topics,
+  levels,
+  score,
+  restore,
+  chance,
+  choices,
+} from "./model.js";
+const $ = (id) => document.getElementById(id);
+const dialog = document.querySelector("dialog"),
+  body = document.querySelector("article");
+const { rows, version } = await (await fetch("records.json")).json();
+const esc = (s) =>
+  String(s)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;");
+const empty = () => ({ version: 1, lesson: 0, events: [] });
+let playback;
+let p = empty(),
+  worker,
+  timer,
+  type = 0,
+  fixed = null,
+  custom = ["Mars", "Venus", "Earth"],
+  run,
+  index = 0,
+  history = [],
+  assisted = new Set();
+try {
+  if (localStorage.odds) p = restore(localStorage.odds);
+} catch {
+  alert("Local progress unavailable. Export your work before leaving.");
+}
+function save() {
+  try {
+    localStorage.odds = JSON.stringify(p);
+  } catch {
+    $("offline").textContent = "Storage full • Export progress";
+  }
+}
+function log(i, kind, ok = true, note = "") {
+  p.events.push({ topic: topics[i], kind, ok, note, time: Date.now() });
+  save();
+}
+function pause() {
+  clearInterval(timer);
+  timer = null;
+  $("play").textContent = "▷ Play";
+}
+function stop() {
+  clearInterval(playback);
+  worker?.terminate();
+  worker = null;
+}
+function show(title, html) {
+  pause();
+  stop();
+  $("heading").textContent = title;
+  body.innerHTML = html;
+  if (!dialog.open) dialog.showModal();
+  dialog.scrollTop = 0;
+}
+$("close").onclick = () => dialog.close();
+dialog.onclose = stop;
+function buttons(list) {
+  for (const [label, fn] of list) {
+    const b = document.createElement("button");
+    b.textContent = label;
+    b.onclick = fn;
+    body.append(b);
+  }
+}
+function download(data, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(
+    new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }),
+  );
+  a.download = name + ".json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+const names = ["Coin", "Die", "Custom"],
+  verbs = ["Flip coin", "Roll die", "Draw item"];
+const items = () =>
+  type === 0 ? ["Heads", "Tails"] : type === 1 ? [1, 2, 3, 4, 5, 6] : custom;
+function start(t, seed = null) {
+  pause();
+  type = t;
+  index = 0;
+  const value =
+    seed === null
+      ? null
+      : t === 2
+        ? custom[Math.floor(Math.random() * custom.length)]
+        : rows[seed][t];
+  run = {
+    type: t,
+    seed,
+    value,
+    items: items(),
+    ...trace(t, items(), t === 2 ? null : seed, value),
+  };
+  if (value !== null) {
+    history.unshift({
+      experiment: names[t],
+      seed: t === 2 ? null : seed,
+      mode: t === 2 ? "Math.random" : "CPython " + version,
+      items: items(),
+      value,
+    });
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      $("object").animate(
+        [
+          { transform: "rotateX(0)" },
+          { transform: "translateY(-18px) rotateX(360deg)" },
+          { transform: "rotateX(720deg)" },
+        ],
+        460,
+      );
+  }
+  $("flip").textContent = "↻  " + verbs[t];
+  $("mode").textContent =
+    t === 2
+      ? "Illustration ⓘ"
+      : seed === null
+        ? "Python guide ⓘ"
+        : "CPython replay ⓘ";
+  Array.from($("tabs").children).forEach((b, i) => {
+    b.className = i === t ? "on" : "";
+    b.setAttribute("aria-pressed", i === t);
+  });
+  $("history").innerHTML =
+    "<span>" +
+    (history.length
+      ? "Recent · " +
+        history
+          .slice(0, 3)
+          .map((h) => esc(h.value))
+          .join(" · ")
+      : "No trials yet") +
+    '</span><button id="records">History</button>';
+  $("records").onclick = records;
+  draw();
+}
+function sample() {
+  start(
+    type,
+    type === 2 ? 0 : (fixed ?? Math.floor(Math.random() * rows.length)),
+  );
+}
+function draw() {
+  const { steps, lines, value, seed } = run;
+  const [line, title, comment] = steps[index];
+  const assigned = index >= steps.length - 2,
+    printed = index === steps.length - 1;
+  $("object").innerHTML =
+    type === 0
+      ? coin(value === "Tails")
+      : type === 1
+        ? die(value ?? 6)
+        : esc(value ?? "?");
+  $("outcome").textContent =
+    value ?? ["Star = Heads", "Six faces", "Choose your labels"][type];
+  $("code").innerHTML = lines
+    .map(
+      (s, i) =>
+        '<div class="' +
+        (line === i ? "active" : "") +
+        '"><span>' +
+        (i + 1) +
+        "</span>" +
+        esc(s).replace(
+          /"(?:\\.|[^"\\])*"|\b(import|print|randint|choice|seed)\b/g,
+          (x) =>
+            x.startsWith('"') ? "<u>" + x + "</u>" : "<em>" + x + "</em>",
+        ) +
+        "</div>",
+    )
+    .join("");
+  $("counter").textContent = "STEP " + (index + 1) + " / " + steps.length;
+  $("title").textContent = title;
+  $("comment").textContent = comment;
+  $("state").textContent =
+    "random • module (previously undefined)\nresult • " +
+    (assigned
+      ? JSON.stringify(value) +
+        " (" +
+        (type === 1 ? "int" : "str") +
+        ", previously undefined)"
+      : "not assigned") +
+    (type === 2 ? "\nIllustrative display • " : "\nOutput • ") +
+    (printed ? value : "nothing printed") +
+    "\n\n" +
+    steps
+      .slice(0, index + 1)
+      .map(([l, t], i) => i + 1 + ". Line " + (l + 1) + " · " + t)
+      .join("\n");
+  $("prev").disabled = !index;
+  $("next").disabled = printed;
+  if (printed) {
+    pause();
+    log(type === 1 ? 5 : 4, "Worked example");
+  }
+}
+function next() {
+  if (index === run.steps.length - 1) return;
+  if (run.value === null && index === 0 && type !== 2) {
+    const playing = timer;
+    sample();
+    index = 1;
+    if (playing) play();
+  } else if (run.value === null && index === 3) {
+    const playing = timer;
+    sample();
+    index = 4;
+    if (playing) play();
+  } else index++;
+  draw();
+}
+function play() {
+  pause();
+  $("play").textContent = "Ⅱ Pause";
+  timer = setInterval(next, 2400 / parseFloat($("speed").value));
+}
+$("play").onclick = () => {
+  if (timer) return pause();
+  if (index === run.steps.length - 1) {
+    index = 0;
+    draw();
+  }
+  play();
+};
+$("speed").onchange = () => {
+  if (timer) play();
+};
+$("next").onclick = () => {
+  pause();
+  next();
+};
+$("prev").onclick = () => {
+  pause();
+  index--;
+  draw();
+};
+$("restart").onclick = () => {
+  pause();
+  index = 0;
+  draw();
+};
+$("flip").onclick = sample;
+Array.from($("tabs").children).forEach(
+  (b, i) =>
+    (b.onclick = () => {
+      start(i);
+      if (i === 2) options();
+    }),
+);
+$("orbits").innerHTML = Array.from(
+  { length: 24 },
+  (_, i) =>
+    '<i style="left:' +
+    (((i * 43) % 111) - 5) +
+    "%;top:" +
+    (((i * 71) % 137) - 16) +
+    "%;opacity:" +
+    ((i % 4) + 1) / 4 +
+    '"></i>',
+).join("");
+$("mode").onclick = () =>
+  show(
+    "What is running?",
+    type === 2
+      ? "Live browser draw with Math.random. The inspector illustrates equivalent Python operations. No Python output is recorded here."
+      : "Before a draw this is an illustrative guide. Each draw replays an actual CPython " +
+          version +
+          " run. The browser picks one of 1,024 recorded seeds unless you set one. Each recording starts fresh. The explanations break one line into smaller operations. This finite bank may differ from ideal odds. Open Python Workshop for live local Python.",
+  );
+function options() {
+  show(
+    "Experiment settings",
+    type === 2
+      ? '<label>Comma-separated choices<input id="labels"></label>Repeat a label to give it more chances. Browser draws are unseeded.'
+      : '<label>Recording seed · 0 to 1023<input id="seed" type="number" min="0" max="1023" placeholder="Random each time"></label>A seed sets the generator’s starting state. Reusing it with the same instructions and runtime repeats the result. Leave blank to pick a recording at random.',
+  );
+  if (type === 2) $("labels").value = custom.join(", ");
+  else $("seed").value = fixed ?? "";
+  buttons([
+    [
+      "Apply and draw",
+      () => {
+        try {
+          if (type === 2) custom = choices($("labels").value);
+          else {
+            const el = $("seed");
+            if (!el.checkValidity()) return el.reportValidity();
+            fixed = el.value === "" ? null : Number(el.value);
+          }
+          dialog.close();
+          sample();
+        } catch (e) {
+          alert(e.message);
+        }
+      },
+    ],
+    [
+      "Reset experiment",
+      () => {
+        fixed = null;
+        custom = ["Mars", "Venus", "Earth"];
+        history = [];
+        dialog.close();
+        start(type);
+      },
+    ],
+  ]);
+}
+$("options").onclick = options;
+function records() {
+  show("Session history", "Latest first. Compare trials or replay one.\n");
+  buttons([["Export trials", () => download(history, "odds-trials")]]);
+  for (const h of history.slice(0, 50))
+    buttons([
+      [
+        h.experiment +
+          " · " +
+          h.value +
+          " · " +
+          (h.seed === null ? "Browser" : h.seed),
+        () => {
+          dialog.close();
+          if (h.seed !== null) start(names.indexOf(h.experiment), h.seed);
+          else {
+            custom = h.items;
+            start(2);
+            run = {
+              ...run,
+              value: h.value,
+              ...trace(2, custom, null, h.value),
+            };
+            draw();
+          }
+        },
+      ],
+    ]);
+}
+$("math").onclick = () => {
+  const a = items(),
+    target = run.value ?? a[0],
+    count = a.filter((x) => x === target).length;
+  show(
+    "What are the chances?",
+    `Count the slots that give you the label you want. Compare that with all the slots.\n\n<b>${esc(a.join(" · "))}</b>\n${esc(target)} appears in ${count} of ${a.length} slots. Each position must be equally likely. A weighted die needs different maths.\n\nP(A) means the chance of event A (getting ${esc(target)}). The slash means divide.\n<label>Matching slots<input type="range" id="matches" min="0" max="${a.length}" value="${count}"></label><meter id="meter"></meter><div id="ratio"></div>Change the hypothetical count above. Zero means impossible and one as a probability means certain. A fair coin still has two equal chances after five tails.\n`,
+  );
+  $("matches").oninput = () => {
+    const n = +$("matches").value,
+      v = chance(n, a.length);
+    $("meter").value = v;
+    $("ratio").innerHTML =
+      "P(A) = " +
+      n +
+      " / " +
+      a.length +
+      " ≈ " +
+      v.toFixed(4) +
+      " ≈ " +
+      (100 * v).toFixed(2) +
+      "%\nMultiply by 100 for percent. Display rounded.\n<code>probability = " +
+      n +
+      " / " +
+      a.length +
+      "</code>\nPython stores the division result as a float (a number with a decimal point).";
+  };
+  $("matches").oninput();
+};
+start(0);
+const lessons = [
+  [
+    "A hidden coin",
+    "Cover a coin with your hand. You know what could appear, even before you know what did appear.",
+    'result = "Heads"',
+    "Read right to left on this line. The equals sign gives the value on the right a name on the left. Change Heads to Tails and result now refers to Tails. This assignment alone never flips anything.",
+  ],
+  [
+    "Name or text?",
+    "A scoreboard needs words as well as numbers.",
+    'print("Heads")',
+    "Quotes make Heads a string (str), a piece of text. Without quotes Python looks for a name called Heads. Parentheses give print the text to display. Try printing result after the first lesson’s line.",
+  ],
+  [
+    "Borrow a toolbox",
+    "A referee needs a way to pick a side. Python comes with tools for sampling.",
+    "import random",
+    "import loads a module and gives you its name. The random module uses a recipe to make choices that appear unpredictable. Importing alone makes no choice.",
+  ],
+  [
+    "Pack a bag",
+    "Put two labelled slips in a bag.",
+    'sides = ["Heads", "Tails"]',
+    "The brackets hold a list, an ordered collection. The comma separates entries. Each position gets one chance. Remove Tails and Heads is certain. Open Custom and try two Heads and one Tails.",
+  ],
+  [
+    "Make a draw",
+    "Pick one slip without looking.",
+    "result = random.choice(sides)",
+    "Use the import and list first. A function is a reusable instruction. Its parameter is a place for input. The argument sides fills that place. The dot finds choice inside random. The parentheses call it. Its return value goes into result. Flip a coin and step through the inspector.",
+  ],
+  [
+    "Roll a die",
+    "A die has six possible numbers instead of two labels.",
+    "result = random.randint(1, 6)",
+    "Import random first. The two arguments are the smallest and largest integers allowed. Both count. No quotes means whole numbers, not text. Roll the die and inspect the return value.",
+  ],
+  [
+    "Count the chances",
+    "One face out of six shows a six. Divide one by six to find its share.",
+    "probability = 1 / 6",
+    "P(six) means the chance of six. P(six) = 1/6, about 0.1667 or 16.67%. Python uses / for division. This assumes equal chances. Actual counts can vary. Predict the chance of Heads for a fair coin before checking the maths.",
+  ],
+  [
+    "Repeat a draw",
+    "Imagine starting a shuffle from the same deck and following the same recipe.",
+    "random.seed(42)",
+    "Import random first. A seed restarts a deterministic recipe. This is pseudorandomness. A physical toss depends on real forces and is hard to predict. Set seed 42 and draw twice. Matching seeds across different tools need not give matching results.",
+  ],
+  [
+    "Test a robot",
+    "A robot engineer can sample a route from a list to test navigation.",
+    'route = random.choice(["East", "West"])',
+    "After importing random, store the selected text in route. A fixed seed can help reproduce a failure. Sampling test cases is engineering support for AI. No model learns from this call. Try the workshop without looking back.",
+  ],
+];
+function path(i = p.lesson) {
+  p.lesson = i;
+  log(i, "Viewed");
+  const [name, a, b, c] = lessons[i];
+  show(
+    i + 1 + " / 9 · " + name,
+    a + "\n\n<code>" + b + "</code>\n\n" + c + "\n\n",
+  );
+  buttons([
+    [
+      "Try in Python",
+      () =>
+        work(
+          3,
+          (i === 1
+            ? lessons[0][2] + "\n"
+            : i >= 4 && i !== 6
+              ? "import random\n"
+              : "") +
+            (i === 4 ? lessons[3][2] + "\n" : "") +
+            b +
+            (i === 7 ? "\nresult = random.randint(1, 6)" : "") +
+            (i === 1 || i === 2
+              ? ""
+              : "\nprint(" +
+                (i === 8
+                  ? "route"
+                  : i === 6
+                    ? "probability"
+                    : i === 3
+                      ? "sides"
+                      : "result") +
+                ")"),
+        ),
+    ],
+    [
+      "Experiment",
+      () => {
+        dialog.close();
+        start(i === 5 ? 1 : 0);
+        if (i === 7) options();
+      },
+    ],
+    ["Predict", predict],
+  ]);
+  if (i) buttons([["← Back", () => path(i - 1)]]);
+  buttons([
+    [
+      i === 8 ? "Practice →" : "Next lesson →",
+      () => (i === 8 ? work() : path(i + 1)),
+    ],
+  ]);
+}
+function predict() {
+  show(
+    "Predict before flipping",
+    "A fair coin has two equal sides. After three tails, what is the chance of Heads on the next independent toss? Explain your choice by selecting a reason.\n",
+  );
+  buttons(
+    [
+      "100% because Heads is due",
+      "50% because the coin has no memory",
+      "0% because the streak must continue",
+    ].map((s, i) => [
+      s,
+      () => {
+        log(6, "Multiple choice", i === 1, s);
+        show(
+          "Check your reasoning",
+          (i === 1
+            ? "Exactly. "
+            : "The past tosses do not change this coin. ") +
+            "One of two equally likely sides is Heads. 1 / 2 = 0.5 or 50%. Either outcome can still appear.\n",
+        );
+        buttons([
+          ["Retry", predict],
+          ["Return to lesson", () => path()],
+        ]);
+      },
+    ]),
+  );
+}
+$("lesson").onclick = () => path();
+$("guide").onclick = () => path(0);
+$("lab").onclick = () => path();
+function work(
+  task = 0,
+  source = task === 0
+    ? 'import random\ncolor = random.choice(["Red" "Blue"])\nprint(color)'
+    : "",
+) {
+  const tasks = ["Repair", "Implement", "Transfer", "Free practice"];
+  show(
+    "Python Workshop",
+    "Local CPython via Pyodide · optional download on first run (~14 MB). Code stays here. Practice supports the lesson syntax only.\n",
+  );
+  buttons(tasks.map((s, i) => [s, () => work(i)]));
+  body.insertAdjacentHTML(
+    "beforeend",
+    "<h3>" +
+      tasks[task] +
+      "</h3>" +
+      [
+        "Repair the list so Red and Blue are separate choices. Store one draw and print it.",
+        "From memory, import the tool, select once from Heads and Tails, store the answer and print it.",
+        "A botanist needs one random tree from Oak, Ash and Elm. Write the whole program. Store and print one choice.",
+        "Try import random, assignments, lists, choice, randint, seed and print. Each run starts at seed 0.",
+      ][task] +
+      '<textarea aria-label="Python code" spellcheck="false" autocapitalize="off" autocorrect="off" rows="6" maxlength="800"></textarea><div role="status" id="report"></div>',
+  );
+  const editor = body.querySelector("textarea");
+  editor.value = source;
+  const report = $("report");
+  buttons([
+    [
+      "Run Python",
+      () => {
+        stop();
+        body.querySelector("#frames")?.remove();
+        const w = (worker = new Worker("worker.js"));
+        report.textContent = "Loading Python locally…";
+        const finish = (msg) => {
+          if (worker === w) {
+            stop();
+            report.textContent = msg;
+          }
+        };
+        w.onerror = () =>
+          finish("Python failed to load. Check your connection.");
+        setTimeout(
+          () =>
+            finish("Stopped after 45 seconds. Retry or shorten your example."),
+          45000,
+        );
+        w.onmessage = ({ data: [out, ok, err, frames] }) => {
+          if (worker !== w) return;
+          const helped = assisted.has(task);
+          if (task !== 3 && !err.startsWith("Runtime unavailable"))
+            log(
+              task === 0 ? 3 : 4,
+              helped
+                ? "Assisted coding"
+                : ["Debugging", "Independent coding", "Transfer"][task],
+              ok,
+              err,
+            );
+          finish(
+            "Output · " +
+              (out || "(none)") +
+              "\n" +
+              (ok
+                ? task === 3
+                  ? "Ran locally."
+                  : "Passed 12 seeded checks." +
+                    (helped ? " Assisted practice." : "")
+                : err +
+                  '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.'),
+          );
+          if (frames?.length) inspectFrames(frames);
+        };
+        w.postMessage({ source: editor.value, task });
+      },
+    ],
+    [
+      "Stop",
+      () => {
+        stop();
+        report.textContent = "Stopped";
+      },
+    ],
+    [
+      "Hint",
+      () => {
+        assisted.add(task);
+        report.textContent =
+          "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
+      },
+    ],
+    ["Lessons", () => path()],
+  ]);
+}
+$("work").onclick = () => work();
+function progress() {
+  show(
+    "Learning progress",
+    "Saved on this device · lesson " +
+      (p.lesson + 1) +
+      " of 9\n0 unfamiliar · 1 recognition · 2 understanding · 3 prediction · 4 application · 5 diagnosis · 6 independent coding · 7 transfer\n" +
+      topics
+        .map(
+          (t, i) =>
+            (i === 0
+              ? "\n<b>Python</b>\n"
+              : i === 6
+                ? "\n<b>Mathematics</b>\n"
+                : i === 7
+                  ? "\n<b>AI engineering</b>\n"
+                  : "") +
+            t +
+            " · " +
+            score(p.events, t) +
+            "/7",
+        )
+        .join("\n") +
+      "\n<details><summary>Evidence log</summary>" +
+      p.events
+        .slice()
+        .reverse()
+        .map((e) =>
+          esc(
+            new Date(e.time).toLocaleString() +
+              " · " +
+              e.topic +
+              " · " +
+              e.kind +
+              (e.ok ? "" : " · retry") +
+              " " +
+              e.note,
+          ),
+        )
+        .join("\n") +
+      "</details>",
+  );
+  buttons([
+    ["Resume", () => path()],
+    ["Export JSON", () => download(p, "odds-progress")],
+    ["Import JSON", () => $("file").click()],
+    [
+      "Reset progress",
+      () => {
+        if (confirm("Erase local learning evidence?")) {
+          p = empty();
+          save();
+          progress();
+        }
+      },
+    ],
+  ]);
+  body.insertAdjacentHTML(
+    "beforeend",
+    '<input hidden style="display:none" id="file" type="file" accept=".json">',
+  );
+  $("file").onchange = async (e) => {
+    try {
+      const data = restore(await e.target.files[0].text());
+      if (confirm("Replace local progress?")) {
+        p = data;
+        save();
+        progress();
+      }
+    } catch {
+      alert("Invalid progress file. Saved progress unchanged.");
+    }
+  };
+}
+$("progress").onclick = progress;
+$("menu").onclick = () => {
+  show("Project Odds", "The Probability and AI Engineering Laboratory\n");
+  buttons([
+    ["Start here", () => path(0)],
+    ["Experiment Laboratory", () => dialog.close()],
+    ["Python Workshop", () => work()],
+    ["Mathematics Workshop", $("math").onclick],
+    ["Engineering Challenges", () => work(1)],
+    [
+      "Knowledge Library",
+      () => {
+        show("Knowledge Library", "");
+        buttons(topics.map((s, i) => [s, () => path(i)]));
+      },
+    ],
+    ["Learning Progress", progress],
+    ["Settings", options],
+    [
+      "Mission preview",
+      () =>
+        show(
+          "Search and Rescue · planned",
+          "Eventually you’ll use uncertain clues to locate a missing spacecraft. First learn how to sample one possibility.",
+        ),
+    ],
+  ]);
+  body.insertAdjacentHTML(
+    "beforeend",
+    "<p>Planned · Distribution Laboratory, Evidence Laboratory, Simulation Chamber, AI Engineering Laboratory, AI Confidence Laboratory and Search and Rescue.</p>",
+  );
+};
+if ("serviceWorker" in navigator)
+  navigator.serviceWorker
+    .register("sw.js")
+    .then(() => navigator.serviceWorker.ready)
+    .then(() => ($("offline").textContent = "Core available offline"))
+    .catch(() => ($("offline").textContent = "Offline cache unavailable"));
+function inspectFrames(frames) {
+  body.insertAdjacentHTML(
+    "beforeend",
+    '<div id="frames"><h3>Local run · seed 0</h3><div id="frame"></div><button id="first">Restart</button><button id="back">Previous</button><button id="auto">Play</button><button id="forward">Next</button><select id="rate" aria-label="Replay speed"><option>1×</option><option>2×</option><option>0.5×</option></select></div>',
+  );
+  let j = 0;
+  const halt = () => {
+    clearInterval(playback);
+    playback = null;
+    $("auto").textContent = "Play";
+  };
+  function render() {
+    const [line, src, before, after, out] = frames[j];
+    const note = src.startsWith("import ")
+      ? "Make the module available."
+      : src.startsWith("print(")
+        ? "Display the argument."
+        : src.includes("=")
+          ? "Evaluate the right side first. Store its value under the name on the left."
+          : "Evaluate this expression.";
+    $("frame").innerHTML =
+      "Line " +
+      line +
+      " · <code>" +
+      esc(src) +
+      "</code>\n" +
+      note +
+      "\n" +
+      Object.entries(after)
+        .map(([k, v]) =>
+          esc(k + " · " + (before[k] ?? "undefined") + " → " + v),
+        )
+        .join("\n") +
+      "\nOutput · " +
+      esc(out || "(none)");
+    $("back").disabled = j === 0;
+    $("forward").disabled = j === frames.length - 1;
+    if ($("forward").disabled) halt();
+  }
+  $("first").onclick = () => {
+    halt();
+    j = 0;
+    render();
+  };
+  $("back").onclick = () => {
+    halt();
+    j--;
+    render();
+  };
+  $("forward").onclick = () => {
+    halt();
+    j++;
+    render();
+  };
+  $("auto").onclick = () => {
+    if (playback) return halt();
+    if (j === frames.length - 1) {
+      j = 0;
+      render();
+    }
+    if (frames.length === 1) return;
+    $("auto").textContent = "Pause";
+    playback = setInterval(
+      () => {
+        j++;
+        render();
+      },
+      2000 / parseFloat($("rate").value),
+    );
+  };
+  $("rate").onchange = () => {
+    if (playback) {
+      halt();
+      $("auto").click();
+    }
+  };
+  halt();
+  render();
+}

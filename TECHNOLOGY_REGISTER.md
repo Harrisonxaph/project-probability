@@ -1,0 +1,23 @@
+# Technology register
+Only the first group is active. Later tools are curriculum candidates, not dependencies. Each row names a problem, input, operation, output, advantage and boundary.
+
+|Active tool|Job and mechanism|Alternative and AI relevance|
+|---|---|---|
+|Python 3.12|Interpreter evaluates statements and returns state and output. Clear sequential logic, with overhead per instruction.|Hand trace tiny programs before implementing AI tests.|
+|random|A seeded generator converts state to pseudorandom bits and samples a list position or integer. Repeatable within a runtime, unsuitable for secrets.|Draw paper slips for intuition. Reproduce robot test cases.|
+|Pyodide|WebAssembly CPython runs allowed source locally and returns snapshots. Portable but a substantial optional download.|Desktop CPython can run the same core examples for AI prototyping.|
+|JavaScript and browser APIs|Events update state. Math.random selects indices. Workers isolate computation and caches retain responses. Browser storage may be evicted.|Python can compute samples independently. Browser coordinates interactive AI lessons.|
+|SVG and CSS|Coordinates and style rules draw scalable labelled objects without estimating probabilities. Complex dense plots may need Canvas.|Printed tables can communicate the same data during debugging.|
+
+|Later technology|Input, operation and output|Simpler route, strengths and limits for AI|
+|---|---|---|
+|math|Numbers through functions such as sqrt to scalar results|Powers for simple roots. Accurate scalar distances, no array pipeline.|
+|statistics|Records aggregated into descriptive summaries|Sum and divide for mean. Quick data checks, no causal inference.|
+|NumPy|Typed arrays through vectorized kernels to numeric arrays|List loops first. Fast simulations with memory costs.|
+|SciPy|Parameters and observations through distribution algorithms to probabilities|Enumerate small spaces first. Broad scientific coverage depends on valid assumptions.|
+|Pandas|Rows grouped and filtered into tables|Use dictionaries first. Convenient experiment audits, memory overhead.|
+|Scikit-learn|Fit features and labels to estimate class scores|Manual small counts first. Standard evaluation tools, no guarantee of calibration.|
+|Matplotlib|Series mapped to static scientific plots|Print a frequency table first. Reproducible diagnostics, limited native interaction.|
+|Plotly|Series mapped to interactive chart specifications|Simple SVG first. Explore errors by zooming, higher payload.|
+|PyTorch|Tensors transformed by model operations into logits and normalized scores|Use scalar arithmetic first. Efficient training, scores can mislead.|
+|PyMC|Priors and data through inference to posterior samples|Enumerate a small grid first. Flexible uncertainty models require diagnostics.|

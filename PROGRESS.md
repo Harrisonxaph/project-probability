@@ -1,0 +1,10 @@
+# M0–M1 review
+Foundation and first randomness sequence implemented. Future milestones remain gates only.
+
+- Beginner and educational review separated assignment from selection and added editable, independently runnable examples. Guided replay uses individual operations. Workshop inspection uses actual statements.
+- Mathematics and integrity review separated ideal slot counts from the finite recording bank, and labelled browser illustrations. AI connection is reproducible test sampling only.
+- Visual, mobile and accessibility review inspected Chromium phone, tablet and desktop screenshots. Text accompanies face symbols. Controls remain keyboard available. Reduced motion suppresses flips.
+- Performance and maintenance review separated the optional interpreter from the core, checked in reference data for Node-only builds and kept pure rules outside DOM wiring.
+- Local Python and Chromium/WebKit emulation checks passed. See TESTING.md. No hardware, assistive technology, learner study, native Windows or deployed-origin qualification.
+
+Limitations include a finite replay bank, restricted Python grammar, optional runtime cache eviction, local evidence that cannot verify authorship and no hard memory quota. Progress resumes by lesson. Trial history and unsaved editor text stay in the session. M2 should add repeatable loop inspection and batch controls.

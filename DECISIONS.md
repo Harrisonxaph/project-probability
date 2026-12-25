@@ -1,0 +1,4 @@
+# Decisions
+The four predecessor READMEs were reviewed read-only. Keep Newton’s step inspection, Refinery’s small examples, Babel’s replay distinction and Anomaly’s repair path. Add real local execution and separate transfer evidence.
+
+Native ES modules, CSS and SVG keep the core small. React, TypeScript and Vite would add a transform or framework to a single view. Revisit typing as trace contracts grow. localStorage suits small records. Consider IndexedDB for large batches. Python 3.12 fixtures are committed for Node-only builds. Pyodide adds about 14 MB only on request. Restrict learner syntax instead of exposing unrestricted browser APIs. No scientific packages until the corresponding hand examples exist. Node assertions and Python assertions cover pure cases without Vitest or pytest setup. Playwright exercises real browser engines. No hosted CI required.

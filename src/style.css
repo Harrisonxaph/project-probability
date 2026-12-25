@@ -545,3 +545,55 @@ meter {
 .repeat-code {
   font-size: 13px;
 }
+.prob-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.prob-fields select {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+}
+#fraction-form,
+#prob-sample,
+.prob-fields {
+  white-space: normal;
+}
+#prob-error {
+  color: #ffbd9e;
+}
+#prob-error:empty {
+  display: none;
+}
+#prob-code {
+  padding: 12px;
+  overflow-x: auto;
+}
+.prob-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  text-align: left;
+}
+.prob-table caption {
+  text-align: left;
+  padding-block: 8px;
+}
+.prob-table td,
+.prob-table th {
+  padding: 8px 5px;
+  border-bottom: 1px solid var(--line);
+}
+.prob-table small {
+  display: block;
+  font: inherit;
+  color: var(--cyan);
+}
+dialog:has(#fraction-form) article,
+dialog:has(#prob-sample) article {
+  white-space: normal;
+}
+#prob-value {
+  white-space: pre-line;
+}

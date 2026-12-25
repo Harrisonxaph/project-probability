@@ -11,7 +11,7 @@ onmessage = async ({ data }) => {
     postMessage(
       JSON.parse(
         await py.runPythonAsync(`
-import ast, random, io, contextlib, json, types
+import ast, random, io, contextlib, json, types, math
 def evaluate():
     if len(source)>800:
         raise ValueError("Keep the example under 800 characters.")
@@ -38,7 +38,7 @@ def evaluate():
             raise ValueError("Use literal values inside your list here.")
         if isinstance(node,ast.alias) and (node.name!='random' or node.asname):
             raise ValueError("Only import random here.")
-        if isinstance(node,ast.Name) and (node.id.startswith('_') or isinstance(node.ctx,ast.Store) and node.id in ('print','random','range','flips','readings')):
+        if isinstance(node,ast.Name) and (node.id.startswith('_') or isinstance(node.ctx,ast.Store) and (node.id in ('print','random','range','flips','readings') or task>=7 and node.id in ('matches','total','completed','attempted'))):
             raise ValueError("Choose a plain variable name such as result.")
         if isinstance(node,ast.Assign) and any(not isinstance(t,ast.Name) for t in node.targets):
             raise ValueError("Assign to a variable name.")
@@ -55,9 +55,10 @@ def evaluate():
         return {k:('module' if k=='random' else type(v).__name__+' · '+repr(v)[:120]) for k,v in state.items() if not k.startswith('_')}
     target, other = ('WARN','OK') if task==6 else ('Heads','Tails')
     cases = [[other,target,target],[],[other]*3,[target]*4,[target,other]]
-    if task>=4 and not any(isinstance(n,ast.For) for n in tree.body):
+    ratio_cases = [(1,2),(2,3),(0,4),(5,5)]
+    if 4<=task<=6 and not any(isinstance(n,ast.For) for n in tree.body):
         raise ValueError("Use a for loop to visit each entry.")
-    for seed in range(len(cases) if task>=4 else 12):
+    for seed in range(len(ratio_cases) if task>=7 else len(cases) if task>=4 else 12):
         rng=random.Random(seed)
         calls=[]
         def choose(values):
@@ -71,7 +72,11 @@ def evaluate():
                 raise ValueError("Use a whole number from 0 to 20 for range.")
             return range(n)
         state={'__builtins__':{'print':print,'range':small_range,'__import__':lambda *args:module}}
-        if task>=4:
+        if task>=7:
+            numerator, denominator = ratio_cases[seed]
+            names = ('completed','attempted') if task==8 else ('matches','total')
+            state.update(zip(names,(numerator,denominator)))
+        elif task>=4:
             state['readings' if task==6 else 'flips']=cases[seed]
         with contextlib.redirect_stdout(output):
             for stmt in tree.body:
@@ -83,6 +88,15 @@ def evaluate():
             first=output.getvalue()
         if task==3:
             break
+        if task>=7:
+            lines=output.getvalue().splitlines()
+            try:
+                correct=len(lines)==1 and math.isclose(float(lines[0]),numerator/denominator,rel_tol=1e-12,abs_tol=0)
+            except ValueError:
+                correct=False
+            if not correct:
+                return [first,False,f"For {numerator} out of {denominator}, divide the matching count by the total and print the share once.",frames]
+            continue
         if task>=4:
             expected_count=cases[seed].count(target)
             if output.getvalue()!=str(expected_count)+chr(10):

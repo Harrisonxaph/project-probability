@@ -1,3 +1,9 @@
+import {
+  compareCoin,
+  displayShare,
+  fraction,
+  fromShare,
+} from "./src/probability-model.js";
 import { coinBatch } from "./src/repetition-model.js";
 import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
@@ -31,6 +37,42 @@ assert.deepEqual(batch, coinBatch(100000, 42));
 assert.equal(coinBatch(1, 0).outcomes.length, 1);
 assert.throws(() => coinBatch(100001, 0));
 assert.throws(() => coinBatch(1, -1));
+assert.deepEqual(fromShare("12.5", true), fraction(1, 8));
+assert.deepEqual(fromShare(".125"), fraction(1, 8));
+assert.deepEqual(displayShare(fraction(1, 6)), {
+  text: "0.16666667",
+  approximate: true,
+});
+assert.deepEqual(displayShare(fraction(1, 6), true), {
+  text: "16.66666667",
+  approximate: true,
+});
+assert.deepEqual(displayShare(fraction(7, 7)), {
+  text: "1",
+  approximate: false,
+});
+assert.deepEqual(displayShare(fraction(0, 7)), {
+  text: "0",
+  approximate: false,
+});
+assert.deepEqual(fromShare("0.00000001", true), fraction(1, 10000000000));
+for (const input of ["", "NaN", "1e-8", "-0.25", "1.01", "0.123456789"])
+  assert.throws(() => fromShare(input));
+for (const input of [
+  [0, 0],
+  [2, 1],
+  [-1, 1],
+  [0, 10000000001],
+])
+  assert.throws(() => fraction(...input));
+const seed42 = compareCoin(42, 100000);
+assert.equal(seed42[2].heads, 50);
+assert.equal(seed42[3].heads, 513);
+assert.equal(seed42[3].worse, true);
+assert.equal(seed42[5].heads, 50171);
+assert.deepEqual(compareCoin(42, 100), seed42.slice(0, 3));
+assert.throws(() => compareCoin(-1, 100));
+assert.throws(() => compareCoin(42, 100001));
 const server = spawn(
   "python3",
   ["-m", "http.server", "8051", "--bind", "127.0.0.1", "-d", "dist"],
@@ -205,6 +247,57 @@ try {
       await p.reload();
       await click("#repeated");
       assert.equal(await text("#heading"), "Count only a match");
+      await click("#close");
+      await click("#math");
+      await p.fill('input[name="total"]', "6");
+      await button("Apply fraction");
+      assert.match(await text("#prob-value"), /1 \/ 6 ≈ 0.16666667/);
+      await button("Apply decimal");
+      assert.match(await text("#prob-value"), /1 \/ 6/);
+      await p.fill('input[name="total"]', "0");
+      await button("Apply fraction");
+      assert.match(await text("#prob-error"), /Total must be 1/);
+      assert.match(await text("#prob-value"), /1 \/ 6/);
+      await p.fill("#decimal-form input", ".125");
+      await button("Apply decimal");
+      assert.match(await text("#prob-value"), /1 \/ 8 = 0.125/);
+      await p.fill("#percent-form input", "25");
+      await button("Apply percentage");
+      assert.match(await text("#prob-value"), /1 \/ 4 = 0.25/);
+      await p.focus("#share-slider");
+      await p.keyboard.press("End");
+      assert.match(await text("#prob-value"), /Certain/);
+      await p.keyboard.press("Home");
+      assert.match(await text("#prob-value"), /Impossible/);
+      if (engine === chromium) {
+        await p.fill('input[name="matchingSlots"]', "1");
+        await p.fill('input[name="total"]', "6");
+        await button("Apply fraction");
+        await p.locator("dialog").evaluate((dialog) => {
+          dialog.scrollTop = 0;
+        });
+        await p.screenshot({ path: "docs/m3-calculator.png" });
+      }
+      await button("Compare with sampled flips");
+      await button("Compare samples");
+      await p.waitForSelector(".prob-table");
+      assert.match(await text("#sample-status"), /At 1,000 flips/);
+      assert.match(await text(".prob-table"), /51.30%/);
+      if (engine === chromium)
+        await p.screenshot({ path: "docs/m3-comparison.png" });
+      await button("Back to calculator");
+      await button("Check your calculation");
+      await p.fill('input[name="answer"]', "75");
+      await button("Check answer");
+      assert.match(await text("article [role=status]"), /0.75/);
+      await button("Back to calculator");
+      await button("Repair a Python ratio");
+      await run(/divide the matching count/);
+      await p.fill("textarea", "print(matches / total)");
+      await run(/Passed four/);
+      await button("Route completion");
+      await p.fill("textarea", "rate = completed / attempted\nprint(rate)");
+      await run(/Passed four/);
       assert.deepEqual(errors, []);
       console.log(engine.name(), "passed");
     } finally {

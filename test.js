@@ -1,3 +1,4 @@
+import { coinBatch } from "./src/repetition-model.js";
 import { chromium, webkit } from "playwright";
 import assert from "node:assert/strict";
 import { chance, choices, score, restore, trace } from "./src/model.js";
@@ -24,6 +25,12 @@ assert.equal(
 );
 assert.throws(() => restore('{"version":0}'));
 assert.equal(trace(0, ["Heads", "Tails"], 42, "Heads").steps.length, 8);
+const batch = coinBatch(100000, 42);
+assert.equal(batch.heads + batch.tails, 100000);
+assert.deepEqual(batch, coinBatch(100000, 42));
+assert.equal(coinBatch(1, 0).outcomes.length, 1);
+assert.throws(() => coinBatch(100001, 0));
+assert.throws(() => coinBatch(1, -1));
 const server = spawn(
   "python3",
   ["-m", "http.server", "8051", "--bind", "127.0.0.1", "-d", "dist"],
@@ -154,6 +161,50 @@ try {
         'import random\nx = random.choice(["Oak", "Ash", "Elm"])\nprint(x)',
       );
       await run(/Passed/);
+      await click("#close");
+      await click("#repeated");
+      await button("Next lesson");
+      await button("Next lesson");
+      await button("Inspect ten flips");
+      await p.getByRole("button", { name: "Skip to result" }).waitFor();
+      await button("Next");
+      await button("Previous");
+      await button("Skip to result");
+      assert.match(await text(".repeat-state"), /Printed output · 8/);
+      await button("Open batch experiment");
+      await p.fill('input[name="size"]', "100000");
+      await button("Run batch");
+      await p.waitForSelector(".batch-position");
+      await button("Fast-forward");
+      assert.match(await text(".batch-position"), /100000 \/ 100000/);
+      await p.fill('input[name="size"]', "1");
+      await button("Run batch");
+      await p.waitForFunction(() =>
+        document
+          .querySelector(".batch-comparison")
+          .innerText.includes("Previous"),
+      );
+      if (engine === chromium)
+        await p.screenshot({ path: "docs/m2-batch.png" });
+      await button("Back to lesson");
+      await button("Practise Python");
+      await run(/print 2 once/);
+      await button("Write tally");
+      await p.fill(
+        "textarea",
+        'heads = 0\nfor result in flips:\n    if result == "Heads":\n        heads += 1\nprint(heads)',
+      );
+      await run(/Passed five/);
+      await button("Count warnings");
+      await p.fill(
+        "textarea",
+        'warnings = 0\nfor event in readings:\n    if event == "WARN":\n        warnings += 1\nprint(warnings)',
+      );
+      await run(/Passed five/);
+      await click("#close");
+      await p.reload();
+      await click("#repeated");
+      assert.equal(await text("#heading"), "Count only a match");
       assert.deepEqual(errors, []);
       console.log(engine.name(), "passed");
     } finally {

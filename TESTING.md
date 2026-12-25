@@ -7,3 +7,6 @@ Run npm ci, npx playwright install chromium webkit, then npm test. Set WEBKIT=1 
 - Inspect docs images for wrapping and hierarchy. On physical hardware additionally test screen readers, focus return, rotation, keyboard overlap, cold startup and storage eviction. These remain manual release checks.
 
 Test locally. No mandatory hosted workflow. Never claim viewport emulation establishes physical-device compatibility.
+
+## M2 repeated experiments
+`python3 repetition_reference.py --test` compares the full debugger trace with CPython and verifies 0–9, string and integer state, and all-Heads and all-Tails runs. The browser suite checks deterministic 100,000-trial batches, invalid parameters, one-trial comparison, fast-forward, offline loop replay, resume and genuine local Python. Tally exercises run on five inputs, including empty, all-match, no-match and mixed cases. The suite captures the mobile batch view.

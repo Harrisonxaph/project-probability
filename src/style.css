@@ -278,7 +278,10 @@ summary,
   font-size: 14px;
   color: var(--muted);
 }
-#history span { min-width: 0; overflow-wrap: anywhere; }
+#history span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 #history button {
   margin-left: auto;
 }
@@ -492,4 +495,53 @@ meter {
     animation: none !important;
     transition: none !important;
   }
+}
+.repeat-code {
+  overflow-x: auto;
+  background: #0b0e1d;
+  padding: 10px;
+  border-radius: 10px;
+  white-space: pre;
+}
+.repeat-code code {
+  display: block;
+  padding-inline: 4px;
+}
+.repeat-code [aria-current="step"] {
+  background: #392e6e;
+  color: white;
+  border-left: 3px solid var(--violet);
+}
+.repeat-face svg {
+  display: block;
+  width: 72px;
+  margin: auto;
+}
+.repeat-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.batch-inputs,
+.batch-comparison {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.batch-comparison p {
+  padding: 8px;
+  border-top: 1px solid var(--line);
+}
+.bottom {
+  flex-wrap: wrap;
+}
+#batch-form {
+  white-space: normal;
+}
+#batch-form button {
+  margin-inline: 0 6px;
+}
+.repeat-code {
+  font-size: 13px;
 }

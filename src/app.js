@@ -1,3 +1,4 @@
+import { distributionLab } from "./distribution.js";
 import { probabilityCalculator } from "./probability.js";
 import { repetition } from "./repetition.js";
 import { coin, die } from "./art.js";
@@ -533,6 +534,24 @@ function repeated() {
   });
 }
 $("repeated").onclick = repeated;
+function distributions() {
+  distributionLab({
+    show,
+    body,
+    buttons,
+    log,
+    work,
+    onCleanup: (fn) => {
+      cleanup = fn;
+    },
+    resume: p.distributionLesson ?? 0,
+    remember: (stage) => {
+      p.distributionLesson = stage;
+      save();
+    },
+  });
+}
+$("distribution").onclick = distributions;
 $("lesson").onclick = () => path();
 $("guide").onclick = () => path(0);
 $("lab").onclick = () => path();
@@ -544,7 +563,9 @@ function work(
       ? 'heads = 0\nfor result in flips:\n    if result == "Heads":\n        heads += 1\n    print(heads)'
       : task === 7
         ? "probability = total / matches\nprint(probability)"
-        : "",
+        : task === 9
+          ? "counts = {}\nfor time in times:\n    counts[time] = counts.get(time, 1) + 1\nprint(counts)"
+          : "",
 ) {
   const tasks = [
     "Repair",
@@ -556,6 +577,8 @@ function work(
     "Count warnings",
     "Repair ratio",
     "Route completion",
+    "Repair frequency table",
+    "Tally football scores",
   ];
   show(
     "Python Workshop",
@@ -577,6 +600,8 @@ function work(
         'A test robot provides readings, a list of strings such as "OK" and "WARN". Count the WARN entries and print one total. Each warning is a test observation.',
         "Python provides matches and total. Repair the order of division so it prints the matching share once.",
         "Python provides completed and attempted, the counts of robot routes. Write a program that prints the observed completion share as a decimal. The tests all have at least one attempt.",
+        "Python provides times, a list of whole travel times. This frequency table counts each new value one time too many. Repair it so it prints one dictionary.",
+        "Python provides goals, a list of goals scored per match. Write a loop that counts how many matches had each score. Print one dictionary. For zero matches, print an empty dictionary.",
       ][task] +
       '<textarea aria-label="Python code" spellcheck="false" autocapitalize="off" autocorrect="off" rows="6" maxlength="800"></textarea><div role="status" id="report"></div>',
   );
@@ -609,19 +634,21 @@ function work(
           const helped = assisted.has(task);
           if (task !== 3 && !err.startsWith("Runtime unavailable"))
             log(
-              task >= 7
-                ? "Division"
-                : task >= 4
-                  ? "Loops and counters"
-                  : task === 0
-                    ? 3
-                    : 4,
+              task >= 9
+                ? "Frequency tables"
+                : task >= 7
+                  ? "Division"
+                  : task >= 4
+                    ? "Loops and counters"
+                    : task === 0
+                      ? 3
+                      : 4,
               helped
                 ? "Assisted coding"
                 : ["Debugging", "Independent coding", "Transfer"][
-                    task === 7
+                    task === 7 || task === 9
                       ? 0
-                      : task === 8
+                      : task === 8 || task === 10
                         ? 2
                         : task >= 4
                           ? task - 4
@@ -637,18 +664,22 @@ function work(
               (ok
                 ? task === 3
                   ? "Ran locally."
-                  : (task >= 7
-                      ? "Passed four ratio checks."
-                      : task >= 4
-                        ? "Passed five input cases."
-                        : "Passed 12 seeded checks.") +
+                  : (task >= 9
+                      ? "Passed four frequency checks."
+                      : task >= 7
+                        ? "Passed four ratio checks."
+                        : task >= 4
+                          ? "Passed five input cases."
+                          : "Passed 12 seeded checks.") +
                     (helped ? " Assisted practice." : "")
                 : err +
-                  (task >= 7
-                    ? "\nOne completed route out of two gives 1 / 2 = 0.5."
-                    : task >= 4
-                      ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
-                      : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
+                  (task >= 9
+                    ? "\nFor [2, 2], start from zero and count both observations to get {2: 2}."
+                    : task >= 7
+                      ? "\nOne completed route out of two gives 1 / 2 = 0.5."
+                      : task >= 4
+                        ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
+                        : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
           );
           if (frames?.length) inspectFrames(frames);
         };
@@ -667,11 +698,13 @@ function work(
       () => {
         assisted.add(task);
         report.textContent =
-          task >= 7
-            ? "Divide the matching count by the total count, then print the result."
-            : task >= 4
-              ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
-              : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
+          task >= 9
+            ? "Start with an empty dictionary. The get method should return zero for a new key."
+            : task >= 7
+              ? "Divide the matching count by the total count, then print the result."
+              : task >= 4
+                ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
+                : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
       },
     ],
     ["Lessons", () => path()],
@@ -697,7 +730,11 @@ function progress() {
                     ? "\n<b>Python practice</b>\n"
                     : i === 11
                       ? "\n<b>Mathematics practice</b>\n"
-                      : "") +
+                      : i === 12
+                        ? "\n<b>Python and data</b>\n"
+                        : i === 15
+                          ? "\n<b>Distribution mathematics</b>\n"
+                          : "") +
             t +
             " · " +
             score(p.events, t) +
@@ -725,6 +762,9 @@ function progress() {
   );
   buttons([
     ["Resume", () => path()],
+    ...(p.distributionLesson === undefined
+      ? []
+      : [["Resume distribution lessons", distributions]]),
     ...(p.repeatLesson === undefined
       ? []
       : [["Resume repeated experiments", repeated]]),
@@ -765,6 +805,7 @@ $("menu").onclick = () => {
     ["Start here", () => path(0)],
     ["Experiment Laboratory", () => dialog.close()],
     ["Repeated experiments", repeated],
+    ["Distribution Laboratory", distributions],
     ["Python Workshop", () => work()],
     ["Mathematics Workshop", $("math").onclick],
     ["Engineering Challenges", () => work(1)],
@@ -776,6 +817,7 @@ $("menu").onclick = () => {
           ...topics.slice(0, 9).map((s, i) => [s, () => path(i)]),
           ["Loops and counters", repeated],
           ["Probability Calculator", $("math").onclick],
+          ["Distribution Laboratory", distributions],
         ]);
       },
     ],
@@ -792,7 +834,7 @@ $("menu").onclick = () => {
   ]);
   body.insertAdjacentHTML(
     "beforeend",
-    "<p>Planned · Distribution Laboratory, Evidence Laboratory, Simulation Chamber, AI Engineering Laboratory, AI Confidence Laboratory and Search and Rescue.</p>",
+    "<p>Planned · Evidence Laboratory, Simulation Chamber, AI Engineering Laboratory, AI Confidence Laboratory and Search and Rescue.</p>",
   );
 };
 if ("serviceWorker" in navigator)

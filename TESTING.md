@@ -13,3 +13,6 @@ Test locally. No mandatory hosted workflow. Never claim viewport emulation estab
 
 ## M3 probability calculator
 The Node checks cover exact conversion, display rounding, endpoints, decimal precision limits, zero totals, invalid ranges and deterministic sample prefixes. The browser suite verifies all four edit paths, preservation of a repeating fraction, invalid-input feedback, a temporary increase in error, the calculation exercise and local Python checks while offline. Chromium captures the mobile calculator and comparison.
+
+## M4 Distribution Laboratory
+`python3 distribution_reference.py --test` compares actual CPython line events and stdout for twelve lesson examples. Node verifies ties, empty inputs, bin edges, sample versus population variance, degenerate binomial cases, normalization, and standard normal interval area. The Chromium and WebKit suite opens the lab offline, steps through a trace, edits measurements, checks sample variance and invalid data, changes shape controls using the keyboard, runs frequency repair and transfer code locally, and restores lesson progress after reload. Chromium captures the measurement and normal views.

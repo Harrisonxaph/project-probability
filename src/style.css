@@ -597,3 +597,93 @@ dialog:has(#prob-sample) article {
 #prob-value {
   white-space: pre-line;
 }
+.distribution-fields,
+.distribution-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#distribution-lesson,
+#distribution-shape,
+.distribution-fields select {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+}
+.distribution-metrics div {
+  border-top: 1px solid var(--line);
+  padding-block: 6px;
+}
+.distribution-metrics dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+  color: var(--cyan);
+  overflow-wrap: anywhere;
+}
+.distribution-chart {
+  margin-inline: 0;
+}
+.distribution-chart svg {
+  width: 100%;
+  height: 145px;
+  display: block;
+}
+.distribution-bars {
+  display: flex;
+  overflow-x: auto;
+  gap: 4px;
+  padding-block: 8px;
+}
+.distribution-bar {
+  flex: 1 0 44px;
+  display: grid;
+  grid-template-rows: auto 100px auto;
+  align-items: end;
+  text-align: center;
+  color: var(--cyan);
+  font-size: 11px;
+}
+.distribution-column {
+  display: flex;
+  height: 100%;
+  align-items: end;
+  border-bottom: 1px solid var(--line);
+}
+.distribution-column i {
+  display: block;
+  width: 100%;
+  background: #9475ff;
+  position: static;
+  border-radius: 3px 3px 0 0;
+  box-shadow: none;
+}
+.distribution-axis {
+  display: flex;
+  justify-content: space-between;
+}
+#shape-controls input {
+  margin-bottom: 0;
+}
+#distribution-error:empty {
+  display: none;
+}
+dialog:has(#distribution-data) article,
+dialog:has(#distribution-lesson) article,
+dialog:has(#distribution-shape) article {
+  white-space: normal;
+}
+#shape-controls label {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  column-gap: 8px;
+}
+#shape-controls output {
+  grid-column: 2;
+  grid-row: 1;
+  font-weight: 650;
+  color: var(--cyan);
+}
+#shape-controls input {
+  grid-column: 1 / -1;
+  grid-row: 2;
+}

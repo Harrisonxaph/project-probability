@@ -21,3 +21,6 @@ Only the first group is active. Later tools are curriculum candidates, not depen
 |Plotly|Series mapped to interactive chart specifications|Simple SVG first. Explore errors by zooming, higher payload.|
 |PyTorch|Tensors transformed by model operations into logits and normalized scores|Use scalar arithmetic first. Efficient training, scores can mislead.|
 |PyMC|Priors and data through inference to posterior samples|Enumerate a small grid first. Flexible uncertainty models require diagnostics.|
+
+## M4 use
+Python's built-in `statistics.multimode` receives the travel-time list, tallies values and returns every value tied for the highest count. A dictionary frequency table provides an ordinary Python alternative. The lesson uses `math.sqrt` to turn variance back into the original units and `math.exp` to evaluate density at a point. These functions return numbers. Browser arithmetic computes the students' edited examples, and HTML and SVG display the results. SciPy, NumPy and plotting libraries are unnecessary for these small examples.

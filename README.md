@@ -7,11 +7,15 @@ Can you name both sides of a coin before you know which one will land face up? C
 [Phone](docs/375.png) · [Tablet](docs/820.png)
 
 ## Local use
-With Node 24 and Python 3.12 on PATH as python3, run `npm ci` and `npm start`. Open http://127.0.0.1:8050. Windows users can run `npm run build` followed by `py -m http.server 8050 --bind 127.0.0.1 -d dist`. Static hosting uses npm run build and dist at the origin root. Use HTTPS on phones. No account, API or server-side execution. No public deployment included.
+With Node 24 and Python 3.12 on PATH as python3, run `npm ci` and `npm start`. Open http://127.0.0.1:8050. Windows users can run `npm run build` followed by `py -m http.server 8050 --bind 127.0.0.1 -d dist`. Static hosting serves `dist` after `npm run build`. Use HTTPS on phones. No account, API or server-side execution.
 
 Wait for the offline indicator. Run one workshop example while connected to cache the optional local interpreter. Browser storage can be cleared or evicted, especially in private mode. Export JSON regularly. History is per session.
 
 Read [architecture](ARCHITECTURE.md), [validation](TESTING.md), [scope](PROGRESS.md) and [milestones](ROADMAP.md). M0 through M14.
+
+## GitHub Pages
+
+A repository administrator can enable Pages under **Settings → Pages** by selecting **GitHub Actions** as the source. GitHub requires an eligible plan to publish from a private repository. After enabling Pages, run **Deploy Project Odds to GitHub Pages** from `main` in the **Actions** tab, or push a change to `main`. The workflow builds and publishes `dist`. The `github-pages` deployment shows the site URL.
 
 ## Repeated experiments
 Open **Repeated experiments** for three loop lessons, a ten-flip CPython recording, seeded browser batches and independent tally exercises. See the [phone batch view](docs/m2-batch.png).

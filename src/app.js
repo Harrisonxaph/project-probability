@@ -1,3 +1,4 @@
+import { networkLab } from "./networks.js";
 import { evidenceLab } from "./evidence.js";
 import { monteLab } from "./monte.js";
 import { decisionLab } from "./decisions.js";
@@ -632,6 +633,25 @@ function evidence() {
   });
 }
 $("evidence").onclick = evidence;
+function networks() {
+  networkLab({
+    show,
+    body,
+    buttons,
+    log,
+    work,
+    download,
+    onCleanup: (fn) => {
+      cleanup = fn;
+    },
+    resume: p.networkLesson ?? 0,
+    remember: (stage) => {
+      p.networkLesson = stage;
+      save();
+    },
+  });
+}
+$("networks").onclick = networks;
 $("lesson").onclick = () => path();
 $("guide").onclick = () => path(0);
 $("lab").onclick = () => path();
@@ -653,7 +673,9 @@ function work(
                 ? 'over = 0\nfor fuel in costs:\n    if fuel >= budget:\n        over += 1\nif len(costs) == 0:\n    print("No trials")\nelse:\n    print(over / len(costs))'
                 : task === 17
                   ? "def posterior(prior, sensitivity, false_positive):\n    fault_weight = prior * sensitivity\n    healthy_weight = (1 - prior) * false_positive\n    evidence = fault_weight + healthy_weight\n    if evidence == 0:\n        return None\n    return fault_weight / sensitivity"
-                  : "",
+                  : task === 19
+                    ? "likelihood = table[signal][parent]\nprint(prior * likelihood)"
+                    : "",
 ) {
   const tasks = [
     "Repair",
@@ -675,6 +697,8 @@ function work(
     "Estimate late deliveries",
     "Repair Bayesian update",
     "Update a robot obstacle estimate",
+    "Repair a conditional table lookup",
+    "Compute a robot route joint probability",
   ];
   show(
     "Python Workshop",
@@ -706,6 +730,8 @@ function work(
         'Python supplies delays and limit for simulated robot deliveries. Write a loop that counts delays strictly greater than limit and prints the sampled proportion. For an empty list print "No trials". len(delays) returns the number of recorded delays.',
         "Repair posterior(prior, sensitivity, false_positive). This function normalizes by sensitivity instead of the total probability of a warning. Return the updated probability, or None if warnings are impossible. None is Python’s value for an absent result.",
         "A delivery robot receives a signal about a possible obstacle. Define obstacle_posterior(prior, signal_if_blocked, signal_if_clear). Return the probability the path is blocked after a signal, or None if the signal is impossible. The inputs are shares from zero to one.",
+        "Python supplies table, a nested dictionary, plus parent, signal and prior. The lookup is backwards. Read the parent row first, then the signal state. Print prior × the resulting likelihood.",
+        "Python supplies cpt, a nested table where cpt[blocked][signal] is the chance of a signal state given the robot path state. The variables blocked and signal are Boolean. prior is the probability of the supplied path state. Print their joint probability by finding the appropriate row and multiplying the two factors.",
       ][task] +
       '<textarea aria-label="Python code" spellcheck="false" autocapitalize="off" autocorrect="off" rows="6" maxlength="800"></textarea><div role="status" id="report"></div>',
   );
@@ -758,6 +784,8 @@ function work(
                 "Simulation implementation",
                 "Bayesian implementation",
                 "Bayesian implementation",
+                "Network implementation",
+                "Network implementation",
               ][task],
               helped
                 ? "Assisted coding"
@@ -781,12 +809,14 @@ function work(
                     "Transfer",
                     "Debugging",
                     "Transfer",
+                    "Debugging",
+                    "Transfer",
                   ][task],
               ok,
               err,
             );
           finish(
-            ((task >= 13 && task < 15) || task >= 17
+            ((task >= 13 && task < 15) || (task >= 17 && task < 19)
               ? "Return · "
               : "Output · ") +
               (out || "(none)") +
@@ -794,38 +824,42 @@ function work(
               (ok
                 ? task === 3
                   ? "Ran locally."
-                  : (task >= 17
-                      ? "Passed five evidence checks."
-                      : task >= 15
-                        ? "Passed five estimate checks."
-                        : task >= 13
-                          ? "Passed five function checks."
-                          : task >= 11
-                            ? "Passed four branch checks."
-                            : task >= 9
-                              ? "Passed four frequency checks."
-                              : task >= 7
-                                ? "Passed four ratio checks."
-                                : task >= 4
-                                  ? "Passed five input cases."
-                                  : "Passed 12 seeded checks.") +
+                  : (task >= 19
+                      ? "Passed four network checks."
+                      : task >= 17
+                        ? "Passed five evidence checks."
+                        : task >= 15
+                          ? "Passed five estimate checks."
+                          : task >= 13
+                            ? "Passed five function checks."
+                            : task >= 11
+                              ? "Passed four branch checks."
+                              : task >= 9
+                                ? "Passed four frequency checks."
+                                : task >= 7
+                                  ? "Passed four ratio checks."
+                                  : task >= 4
+                                    ? "Passed five input cases."
+                                    : "Passed 12 seeded checks.") +
                     (helped ? " Assisted practice." : "")
                 : err +
-                  (task >= 17
-                    ? "\nIf the two weighted branches are 0.1 and 0.3, the posterior is 0.1 / 0.4 = 0.25."
-                    : task >= 15
-                      ? "\nWith costs [2, 4] and budget 2, only 4 is over. The estimate is 1 / 2."
-                      : task >= 13
-                        ? "\nFor a 50% chance of each cost, 0.5 × 2 + 0.5 × 4 returns 3."
-                        : task >= 11
-                          ? "\nRead the outer condition first. Follow only the selected branch, then check its inner condition."
-                          : task >= 9
-                            ? "\nFor [2, 2], start from zero and count both observations to get {2: 2}."
-                            : task >= 7
-                              ? "\nOne completed route out of two gives 1 / 2 = 0.5."
-                              : task >= 4
-                                ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
-                                : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
+                  (task >= 19
+                    ? "\nRead the outer key first. With prior 0.1 and row probability 0.8, the product is 0.08."
+                    : task >= 17
+                      ? "\nIf the two weighted branches are 0.1 and 0.3, the posterior is 0.1 / 0.4 = 0.25."
+                      : task >= 15
+                        ? "\nWith costs [2, 4] and budget 2, only 4 is over. The estimate is 1 / 2."
+                        : task >= 13
+                          ? "\nFor a 50% chance of each cost, 0.5 × 2 + 0.5 × 4 returns 3."
+                          : task >= 11
+                            ? "\nRead the outer condition first. Follow only the selected branch, then check its inner condition."
+                            : task >= 9
+                              ? "\nFor [2, 2], start from zero and count both observations to get {2: 2}."
+                              : task >= 7
+                                ? "\nOne completed route out of two gives 1 / 2 = 0.5."
+                                : task >= 4
+                                  ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
+                                  : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
           );
           if (frames?.length) inspectFrames(frames);
         };
@@ -844,21 +878,23 @@ function work(
       () => {
         assisted.add(task);
         report.textContent =
-          task >= 17
-            ? "Multiply prior by its signal likelihood. Multiply 1 − prior by its likelihood. Divide the first term by their sum, or return None for a zero sum."
-            : task >= 15
-              ? "Use > for a strict comparison. Divide the count by len of the list only when it has entries."
-              : task >= 13
-                ? "Give the clear outcome the remaining share. Add both weighted costs, then use return so the caller gets the number."
-                : task >= 11
-                  ? "Follow one path for each Boolean pair. Align each else with the if it belongs to."
-                  : task >= 9
-                    ? "Start with an empty dictionary. The get method should return zero for a new key."
-                    : task >= 7
-                      ? "Divide the matching count by the total count, then print the result."
-                      : task >= 4
-                        ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
-                        : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
+          task >= 19
+            ? "Look up the row for the given parent, then look up the child state inside that row. Multiply that number by prior."
+            : task >= 17
+              ? "Multiply prior by its signal likelihood. Multiply 1 − prior by its likelihood. Divide the first term by their sum, or return None for a zero sum."
+              : task >= 15
+                ? "Use > for a strict comparison. Divide the count by len of the list only when it has entries."
+                : task >= 13
+                  ? "Give the clear outcome the remaining share. Add both weighted costs, then use return so the caller gets the number."
+                  : task >= 11
+                    ? "Follow one path for each Boolean pair. Align each else with the if it belongs to."
+                    : task >= 9
+                      ? "Start with an empty dictionary. The get method should return zero for a new key."
+                      : task >= 7
+                        ? "Divide the matching count by the total count, then print the result."
+                        : task >= 4
+                          ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
+                          : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
       },
     ],
     ["Lessons", () => path()],
@@ -910,7 +946,13 @@ function progress() {
                                               ? "\n<b>AI evidence reasoning</b>\n"
                                               : i === 46
                                                 ? "\n<b>Python evidence updates</b>\n"
-                                                : "") +
+                                                : i === 47
+                                                  ? "\n<b>Python network data</b>\n"
+                                                  : i === 48
+                                                    ? "\n<b>Probabilistic networks</b>\n"
+                                                    : i === 53
+                                                      ? "\n<b>Python network implementation</b>\n"
+                                                      : "") +
             t +
             " · " +
             score(p.events, t) +
@@ -938,6 +980,9 @@ function progress() {
   );
   buttons([
     ["Resume", () => path()],
+    ...(p.networkLesson === undefined
+      ? []
+      : [["Resume Bayesian Networks", networks]]),
     ...(p.evidenceLesson === undefined
       ? []
       : [["Resume Bayesian evidence", evidence]]),
@@ -998,6 +1043,7 @@ $("menu").onclick = () => {
     ["Decision Laboratory", decisions],
     ["Monte Carlo Laboratory", monteCarlo],
     ["Bayesian Evidence Laboratory", evidence],
+    ["Bayesian Networks", networks],
     ["Python Workshop", () => work()],
     ["Mathematics Workshop", $("math").onclick],
     ["Engineering Challenges", () => work(1)],
@@ -1014,6 +1060,7 @@ $("menu").onclick = () => {
           ["Decision Laboratory", decisions],
           ["Monte Carlo Laboratory", monteCarlo],
           ["Bayesian Evidence Laboratory", evidence],
+          ["Bayesian Networks", networks],
         ]);
       },
     ],

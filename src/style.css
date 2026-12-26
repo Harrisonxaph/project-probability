@@ -863,3 +863,71 @@ dialog:has(#evidence-cohort-form) article,
 dialog:has(#evidence-sequence-form) article {
   white-space: normal;
 }
+#network-lesson {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+}
+.network-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+}
+.network-fields select {
+  width: 100%;
+  display: block;
+  margin-block: 6px;
+}
+.network-map {
+  margin: 12px 0;
+}
+.network-map svg {
+  width: 100%;
+  display: block;
+  max-height: 200px;
+}
+.network-map figcaption {
+  font-weight: 650;
+  color: var(--cyan);
+}
+.network-parent-fields fieldset,
+.network-cpt fieldset {
+  min-width: 0;
+  padding: 2px 10px;
+  margin: 6px 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.network-parent-fields label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+}
+.network-parent-fields input {
+  display: inline-block;
+  width: 20px;
+  min-height: auto;
+  margin: 0;
+}
+.network-cpt {
+  box-shadow: none;
+  padding: 9px;
+  margin-block: 10px;
+}
+#network-posterior {
+  color: var(--cyan);
+  font-weight: 650;
+}
+#network-vars {
+  white-space: pre-line;
+}
+#network-editor-error:empty,
+#network-cpt-error:empty {
+  display: none;
+}
+dialog:has(#network-lesson) article,
+dialog:has(#network-observations) article,
+dialog:has(#network-edges) article {
+  white-space: normal;
+}

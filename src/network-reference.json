@@ -1,0 +1,531 @@
+{
+  "version": "3.12.14",
+  "recordings": [
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "warning": [
+            "dict",
+            "{False: {False: 0.9, True: 0.1}, True: {False: 0.2, True: 0.8}}"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "warning": [
+            "dict",
+            "{False: {False: 0.9, True: 0.1}, True: {False: 0.2, True: 0.8}}"
+          ],
+          "row": [
+            "dict",
+            "{False: 0.2, True: 0.8}"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "warning": [
+            "dict",
+            "{False: {False: 0.9, True: 0.1}, True: {False: 0.2, True: 0.8}}"
+          ],
+          "row": [
+            "dict",
+            "{False: 0.2, True: 0.8}"
+          ],
+          "chance": [
+            "float",
+            "0.8"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "warning": [
+            "dict",
+            "{False: {False: 0.9, True: 0.1}, True: {False: 0.2, True: 0.8}}"
+          ],
+          "row": [
+            "dict",
+            "{False: 0.2, True: 0.8}"
+          ],
+          "chance": [
+            "float",
+            "0.8"
+          ]
+        },
+        "0.8\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "parents": [
+            "dict",
+            "{'fault': [], 'warning': ['fault'], 'heat': ['fault']}"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "parents": [
+            "dict",
+            "{'fault': [], 'warning': ['fault'], 'heat': ['fault']}"
+          ],
+          "warning_parents": [
+            "list",
+            "['fault']"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "parents": [
+            "dict",
+            "{'fault': [], 'warning': ['fault'], 'heat': ['fault']}"
+          ],
+          "warning_parents": [
+            "list",
+            "['fault']"
+          ]
+        },
+        "['fault']\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "row": [
+            "dict",
+            "{False: 0.2, True: 0.8}"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "row": [
+            "dict",
+            "{False: 0.2, True: 0.8}"
+          ],
+          "quiet": [
+            "float",
+            "0.2"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "row": [
+            "dict",
+            "{False: 0.2, True: 0.8}"
+          ],
+          "quiet": [
+            "float",
+            "0.2"
+          ],
+          "warn": [
+            "float",
+            "0.8"
+          ]
+        },
+        ""
+      ],
+      [
+        5,
+        {
+          "row": [
+            "dict",
+            "{False: 0.2, True: 0.8}"
+          ],
+          "quiet": [
+            "float",
+            "0.2"
+          ],
+          "warn": [
+            "float",
+            "0.8"
+          ],
+          "total": [
+            "float",
+            "1.0"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "row": [
+            "dict",
+            "{False: 0.2, True: 0.8}"
+          ],
+          "quiet": [
+            "float",
+            "0.2"
+          ],
+          "warn": [
+            "float",
+            "0.8"
+          ],
+          "total": [
+            "float",
+            "1.0"
+          ]
+        },
+        "1.0\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "fault": [
+            "float",
+            "0.1"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "fault": [
+            "float",
+            "0.1"
+          ],
+          "warning_given_fault": [
+            "float",
+            "0.8"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "fault": [
+            "float",
+            "0.1"
+          ],
+          "warning_given_fault": [
+            "float",
+            "0.8"
+          ],
+          "heat_given_fault": [
+            "float",
+            "0.7"
+          ]
+        },
+        ""
+      ],
+      [
+        5,
+        {
+          "fault": [
+            "float",
+            "0.1"
+          ],
+          "warning_given_fault": [
+            "float",
+            "0.8"
+          ],
+          "heat_given_fault": [
+            "float",
+            "0.7"
+          ],
+          "world": [
+            "float",
+            "0.05600000000000001"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "fault": [
+            "float",
+            "0.1"
+          ],
+          "warning_given_fault": [
+            "float",
+            "0.8"
+          ],
+          "heat_given_fault": [
+            "float",
+            "0.7"
+          ],
+          "world": [
+            "float",
+            "0.05600000000000001"
+          ]
+        },
+        "0.056\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "fault_warning": [
+            "int",
+            "80"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "fault_warning": [
+            "int",
+            "80"
+          ],
+          "healthy_warning": [
+            "int",
+            "90"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "fault_warning": [
+            "int",
+            "80"
+          ],
+          "healthy_warning": [
+            "int",
+            "90"
+          ],
+          "evidence": [
+            "int",
+            "170"
+          ]
+        },
+        ""
+      ],
+      [
+        7,
+        {
+          "fault_warning": [
+            "int",
+            "80"
+          ],
+          "healthy_warning": [
+            "int",
+            "90"
+          ],
+          "evidence": [
+            "int",
+            "170"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "fault_warning": [
+            "int",
+            "80"
+          ],
+          "healthy_warning": [
+            "int",
+            "90"
+          ],
+          "evidence": [
+            "int",
+            "170"
+          ]
+        },
+        "0.47058823529411764\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "heat_off": [
+            "float",
+            "0.3"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "heat_off": [
+            "float",
+            "0.3"
+          ],
+          "heat_on": [
+            "float",
+            "0.7"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "heat_off": [
+            "float",
+            "0.3"
+          ],
+          "heat_on": [
+            "float",
+            "0.7"
+          ],
+          "fault_and_warning": [
+            "float",
+            "0.08"
+          ]
+        },
+        ""
+      ],
+      [
+        5,
+        {
+          "heat_off": [
+            "float",
+            "0.3"
+          ],
+          "heat_on": [
+            "float",
+            "0.7"
+          ],
+          "fault_and_warning": [
+            "float",
+            "0.08"
+          ],
+          "collapsed": [
+            "float",
+            "0.08"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "heat_off": [
+            "float",
+            "0.3"
+          ],
+          "heat_on": [
+            "float",
+            "0.7"
+          ],
+          "fault_and_warning": [
+            "float",
+            "0.08"
+          ],
+          "collapsed": [
+            "float",
+            "0.08"
+          ]
+        },
+        "0.08\n"
+      ]
+    ]
+  ],
+  "worlds": [
+    [
+      0,
+      0,
+      0,
+      "81/125"
+    ],
+    [
+      0,
+      0,
+      1,
+      "81/500"
+    ],
+    [
+      0,
+      1,
+      0,
+      "9/125"
+    ],
+    [
+      0,
+      1,
+      1,
+      "9/500"
+    ],
+    [
+      1,
+      0,
+      0,
+      "3/500"
+    ],
+    [
+      1,
+      0,
+      1,
+      "7/500"
+    ],
+    [
+      1,
+      1,
+      0,
+      "3/125"
+    ],
+    [
+      1,
+      1,
+      1,
+      "7/125"
+    ]
+  ]
+}

@@ -1,4 +1,15 @@
 import {
+  bitKeys,
+  chain,
+  enumerate,
+  equipment,
+  parsePercent,
+  propagate,
+  sharedCause,
+  validateNetwork,
+} from "./src/network-model.js";
+import { readFileSync } from "node:fs";
+import {
   engineCohort,
   engineDefaults,
   initialBelief,
@@ -297,6 +308,99 @@ assert.equal(
   "1.00%",
 );
 assert.equal(percentage(0n, 0n), "undefined");
+const referenceWorlds = JSON.parse(
+  readFileSync("src/network-reference.json", "utf8"),
+).worlds;
+const sourceNetwork = sharedCause();
+const defaultWorlds = enumerate(sourceNetwork, "fault", {}).worlds;
+for (const [a, b, c, ratio] of referenceWorlds) {
+  const [num, den = "1"] = ratio.split("/").map(BigInt);
+  const world = defaultWorlds.find(
+    ({ state }) => state.fault === a && state.warning === b && state.heat === c,
+  );
+  assert.equal(world.weight * BigInt(den), num * 1000000000n);
+}
+assert.deepEqual(
+  propagate(sourceNetwork, "fault", { warning: 1, heat: 1 }).weights,
+  [18000000n, 56000000n],
+);
+assert.deepEqual(propagate(chain(), "fault", { warning: 1 }).weights, [
+  171000000n,
+  54000000n,
+]);
+assert.deepEqual(propagate(sourceNetwork, "fault", { fault: 0 }).weights, [
+  900000000n,
+  0n,
+]);
+const impossibleNetwork = sharedCause();
+impossibleNetwork.warning.rows = { 0: [1000, 0], 1: [1000, 0] };
+assert.deepEqual(
+  propagate(impossibleNetwork, "fault", { warning: 1 }).weights,
+  [0n, 0n],
+);
+assert.throws(() => propagate(sourceNetwork, "fault", { warning: 2 }));
+assert.throws(() => parsePercent("100.1"));
+assert.throws(() => parsePercent("-1"));
+assert.equal(parsePercent("0.1"), 1);
+const badRows = sharedCause();
+badRows.heat.rows["0"] = [900, 500];
+assert.throws(() => validateNetwork(badRows), /add to 100/);
+delete badRows.heat.rows["1"];
+assert.throws(() => validateNetwork(badRows), /one row per/);
+const edges = equipment.flatMap((child) =>
+  equipment
+    .filter((parent) => child !== parent)
+    .map((parent) => [parent, child]),
+);
+let dagCount = 0;
+for (let mask = 0; mask < 64; mask++) {
+  const net = Object.fromEntries(
+    equipment.map((name) => {
+      const parents = edges
+        .filter(([, child], i) => child === name && mask & (1 << i))
+        .map(([parent]) => parent);
+      return [
+        name,
+        {
+          parents,
+          rows: Object.fromEntries(
+            bitKeys(parents.length).map((bits, i) => [
+              bits,
+              [900 - i * 150, 100 + i * 150],
+            ]),
+          ),
+        },
+      ];
+    }),
+  );
+  try {
+    validateNetwork(net);
+  } catch (problem) {
+    assert.match(problem.message, /cycle/);
+    continue;
+  }
+  dagCount++;
+  const unobserved = enumerate(net, "fault", {});
+  assert.equal(
+    unobserved.weights[0] + unobserved.weights[1],
+    unobserved.denominator,
+  );
+  for (const query of equipment)
+    for (const a of [null, 0, 1])
+      for (const b of [null, 0, 1])
+        for (const c of [null, 0, 1]) {
+          const evidence = Object.fromEntries(
+            [a, b, c]
+              .map((value, i) => [equipment[i], value])
+              .filter(([, v]) => v !== null),
+          );
+          assert.deepEqual(
+            propagate(net, query, evidence).weights,
+            enumerate(net, query, evidence).weights,
+          );
+        }
+}
+assert.equal(dagCount, 25);
 const server = spawn(
   "python3",
   ["-m", "http.server", "8051", "--bind", "127.0.0.1", "-d", "dist"],
@@ -930,6 +1034,79 @@ try {
       await p.reload();
       await click("#evidence");
       assert.equal(await text("article h3"), "Update after a warning");
+      await click("#close");
+      await click("#networks");
+      await p.selectOption("#network-lesson", "5");
+      await button("Step through Python");
+      await p.waitForSelector("#network-step");
+      await button("Next");
+      assert.match(await text("#network-vars"), /heat_off \(float\)/);
+      await button("Previous");
+      await button("Open the equipment network");
+      assert.match(await text("#network-posterior"), /47.06%/);
+      await p.selectOption('#network-observations select[name="heat"]', "1");
+      await button("Update evidence");
+      assert.match(await text("#network-posterior"), /75.68%/);
+      assert.match(await text("#network-agreement"), /agree exactly/);
+      if (engine === chromium) {
+        await p
+          .locator("#network-graph")
+          .evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m9-network.png" });
+      }
+      await click("#network-worlds summary");
+      assert.equal(await p.locator("#network-worlds tbody tr").count(), 8);
+      await button("Edit network and tables");
+      await p.check('input[name="fault-warning"]');
+      await button("Apply arrows");
+      assert.match(await text("#network-editor-error"), /cycle/);
+      await p.uncheck('input[name="fault-warning"]');
+      await p.check('input[name="heat-warning"]');
+      await button("Apply arrows");
+      assert.equal(await p.locator('[name="heat-00-yes"]').inputValue(), "50");
+      await button("Shared-cause preset");
+      await p.fill('[name="warning-1-yes"]', "0");
+      await button("Apply probabilities");
+      assert.match(await text("#network-cpt-error"), /add to 100%/);
+      await p.fill('[name="warning-1-no"]', "100");
+      await p.fill('[name="warning-0-yes"]', "0");
+      await p.fill('[name="warning-0-no"]', "100");
+      await button("Apply probabilities");
+      assert.match(await text("#network-cpt-error"), /applied/);
+      if (engine === chromium) {
+        await p
+          .locator('[name="warning-0-no"]')
+          .evaluate((el) =>
+            el.closest("section").scrollIntoView({ block: "start" }),
+          );
+        await p.screenshot({ path: "docs/m9-tables.png" });
+      }
+      await button("Back to observations");
+      assert.match(await text("#network-posterior"), /undefined/);
+      await button("Edit network and tables");
+      await button("Shared-cause preset");
+      await button("Back to observations");
+      const graphExport = p.waitForEvent("download");
+      await button("Export network and result");
+      assert.equal(
+        (await graphExport).suggestedFilename(),
+        "odds-equipment-network.json",
+      );
+      await button("Back to lesson");
+      await button("Repair a nested lookup");
+      await run(/Choose the parent row first/);
+      await p.fill(
+        "textarea",
+        "likelihood = table[parent][signal]\nprint(prior * likelihood)",
+      );
+      await run(/Passed four network/);
+      await button("Compute a robot route joint probability");
+      await p.fill("textarea", "print(prior * cpt[blocked][signal])");
+      await run(/Passed four network/);
+      await click("#close");
+      await p.reload();
+      await click("#networks");
+      assert.equal(await text("article h3"), "Combine small factors first");
       assert.deepEqual(errors, []);
       console.log(engine.name(), "passed");
     } finally {

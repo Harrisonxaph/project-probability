@@ -78,10 +78,50 @@ def check_function(tree):
             return [first_result,False,"Return the number without printing inside the function.",[]]
     return [first_result,True,'',[]]
 
+def check_network(tree):
+    allowed=(ast.Module,ast.Assign,ast.Name,ast.Load,ast.Store,ast.BinOp,ast.Mult,
+             ast.Constant,ast.Subscript,ast.Expr,ast.Call)
+    for node in ast.walk(tree):
+        if not isinstance(node,allowed):
+            raise ValueError("Use simple assignments, dictionary lookups, multiplication and print.")
+        if isinstance(node,ast.Name) and (node.id.startswith('_') or isinstance(node.ctx,ast.Store)
+            and node.id in ('print','table','cpt','parent','blocked','signal','prior')):
+            raise ValueError("Keep the supplied inputs unchanged and name any intermediate value yourself.")
+        if isinstance(node,ast.Call) and not (isinstance(node.func,ast.Name) and node.func.id=='print' and len(node.args)==1):
+            raise ValueError("Call print with the joint probability.")
+        if isinstance(node,ast.Constant) and (type(node.value) not in (int,float,bool) or abs(node.value)>10000):
+            raise ValueError("Use small numeric values or the supplied lookup keys.")
+        if isinstance(node,ast.Assign) and any(not isinstance(target,ast.Name) for target in node.targets):
+            raise ValueError("Assign the result to a variable name.")
+    if len(tree.body)>10:
+        raise ValueError("Keep the lookup and product short.")
+    cases=[(True,False,0.2),(False,True,0.9),(True,True,0.4),(False,False,0.05)]
+    outputs=[]
+    for parent,signal,prior in cases:
+        table={False:{False:0.6,True:0.4},True:{False:0.25,True:0.75}}
+        expected=prior*table[parent][signal]
+        state={'__builtins__':{'print':print},'signal':signal,'prior':prior}
+        state.update({'table':table,'parent':parent} if task==19 else {'cpt':table,'blocked':parent})
+        output=io.StringIO()
+        with contextlib.redirect_stdout(output):
+            exec(compile(tree,'workshop','exec'),state)
+        printed=output.getvalue()
+        outputs.append(printed)
+        lines=printed.splitlines()
+        try:
+            correct=len(lines)==1 and math.isclose(float(lines[0]),expected,rel_tol=1e-12,abs_tol=1e-12)
+        except ValueError:
+            correct=False
+        if not correct:
+            return [outputs[0],False,f"For parent {parent}, signal {signal} and prior {prior}, print {expected}. Choose the parent row first.",[]]
+    return [outputs[0],True,'',[]]
+
 def evaluate():
     if len(source)>800:
         raise ValueError("Keep the example under 800 characters.")
     tree=ast.parse(source)
+    if task in (19,20):
+        return check_network(tree)
     if task in (13,14,17,18):
         return check_function(tree)
     extra=(ast.For,ast.If,ast.Compare,ast.Eq,ast.AugAssign,ast.Add)

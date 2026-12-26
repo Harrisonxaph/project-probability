@@ -28,3 +28,6 @@ The Python reference check verifies four plain CPython recordings. Model checks 
 
 ## M8 Bayesian Evidence Laboratory
 `python3 evidence_reference.py --test` verifies six reference recordings, including the zero-warning guard. Model tests cover the canonical fleet, likelihood endpoints, warning and quiet posteriors, repeated independent reports and undefined evidence. Browser tests change the prevalence, reject invalid rates, inspect a Python trace, compare a duplicated report with a fresh report, recover from impossible evidence, export history, and run repair and transfer in local Python. Chromium captures the cohort and sequential update at phone width.
+
+## M9 Bayesian Networks
+`python3 network_reference.py --test` verifies six recorded lessons and the independent Fraction world benchmark. Node checks all 25 acyclic three-node graphs with normalized binary tables, every combination of three observations or unknowns, and every query node. It compares exact enumeration with elimination and checks invalid rows, cycles and impossible evidence. Browser tests inspect a CPython trace, observe two sensors, open the eight worlds, edit arrows and rows, export a result, run both Python exercises offline and resume the lesson. Chromium captures the equipment graph and conditional rows.

@@ -43,3 +43,8 @@ Next milestone is M8, Bayesian Evidence Laboratory.
 Six lessons introduce base rates, sensitivity, false positives and negatives, Bayesian normalization and sequential updates. Editable assumptions preserve the canonical 95 true warnings and 495 false warnings as the starting example. Learners can compare an independent report with a copied one, inspect exact branch calculations and export a bounded session history. Offline CPython recordings and two local Python tasks cover normalization and impossible evidence. Lesson position persists locally.
 
 Next milestone is M9, Bayesian Networks.
+
+## M9 Bayesian Networks
+Six lessons introduce nested dictionaries, arrows, conditional rows, factorization, evidence, and exact inference. The equipment editor rejects cycles and rows that fail to normalize. Learners can compare exact enumeration with variable elimination and inspect both calculations. A Python repair and transfer exercise use the selected parent row to compute a joint probability. Edits and observations are session data, and lesson progress persists locally.
+
+Next milestone is M10, Probabilistic Machine Learning.

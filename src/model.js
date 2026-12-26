@@ -46,6 +46,13 @@ export const topics = [
   "Posterior probability",
   "Sequential evidence",
   "Bayesian implementation",
+  "Nested dictionaries",
+  "Bayesian network graphs",
+  "Conditional probability tables",
+  "Network factorization",
+  "Network evidence",
+  "Exact inference",
+  "Network implementation",
 ];
 export const levels = {
   Viewed: 1,
@@ -91,6 +98,10 @@ export function restore(raw) {
       (!Number.isInteger(p.evidenceLesson) ||
         p.evidenceLesson < 0 ||
         p.evidenceLesson > 5)) ||
+    (p.networkLesson !== undefined &&
+      (!Number.isInteger(p.networkLesson) ||
+        p.networkLesson < 0 ||
+        p.networkLesson > 5)) ||
     !Array.isArray(p.events) ||
     !p.events.every(
       (e) =>

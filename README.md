@@ -11,7 +11,7 @@ With Node 24 and Python 3.12 on PATH as python3, run `npm ci` and `npm start`. O
 
 Wait for the offline indicator. Run one workshop example while connected to cache the optional local interpreter. Browser storage can be cleared or evicted, especially in private mode. Export JSON regularly. History is per session.
 
-Read [architecture](ARCHITECTURE.md), [validation](TESTING.md), [scope](PROGRESS.md) and [milestones](ROADMAP.md). M0 through M8.
+Read [architecture](ARCHITECTURE.md), [validation](TESTING.md), [scope](PROGRESS.md) and [milestones](ROADMAP.md). M0 through M9.
 
 ## Repeated experiments
 Open **Repeated experiments** for three loop lessons, a ten-flip CPython recording, seeded browser batches and independent tally exercises. See the [phone batch view](docs/m2-batch.png).
@@ -33,3 +33,6 @@ Open **Monte Carlo Laboratory** to simulate up to 100,000 fictional probe journe
 
 ## Bayesian Evidence Laboratory
 Open **Bayesian Evidence Laboratory** to trace the warning counts in a fictional fleet, update one engine’s probability as new reports arrive, and apply Bayes’ theorem in Python. [Engine cohort](docs/m8-cohort.png) · [Sequential updates](docs/m8-sequence.png)
+
+## Bayesian Networks
+Open **Bayesian Networks** to model equipment dependencies, observe instrument readings, and compare variable elimination with explicit world enumeration. [Equipment network](docs/m9-network.png) · [Conditional tables](docs/m9-tables.png)

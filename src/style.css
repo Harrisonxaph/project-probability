@@ -998,3 +998,47 @@ dialog:has(#confidence-forecast) article,
 dialog:has(#confidence-fit) article {
   white-space: normal;
 }
+#neural-lesson {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+}
+.neural-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+  align-items: end;
+}
+.neural-fields select {
+  width: 100%;
+  display: block;
+  margin-block: 6px;
+}
+.neural-bar {
+  height: 5px;
+  background: #232e4a;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.neural-bar span {
+  display: block;
+  height: 100%;
+  background: var(--cyan);
+}
+#neural-loss,
+#neural-replay,
+#sigmoid-result {
+  color: var(--cyan);
+}
+#neural-error:empty,
+#sigmoid-error:empty {
+  display: none;
+}
+#neural-state {
+  white-space: pre-line;
+}
+dialog:has(#neural-lesson) article,
+dialog:has(#neural-distribution) article,
+dialog:has(#sigmoid-form) article {
+  white-space: normal;
+}

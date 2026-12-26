@@ -197,10 +197,58 @@ def check_brier(tree):
             return [first,False,f"For {args}, return {expected}. Square the probability difference before averaging.",[]]
     return [first,True,'',[]]
 
+def check_softmax(tree):
+    name,parameters=('first_probability',['first','second']) if task==25 else (
+        'action_probability',['first','second','temperature'])
+    hint=f"Define {name}({', '.join(parameters)}) and return the first action's probability."
+    if len(tree.body)!=1 or not isinstance(tree.body[0],ast.FunctionDef):
+        raise ValueError(hint)
+    function=tree.body[0]
+    arguments=function.args
+    if (function.name!=name or [arg.arg for arg in arguments.args]!=parameters or arguments.defaults
+        or arguments.posonlyargs or arguments.kwonlyargs or arguments.vararg or arguments.kwarg
+        or function.decorator_list or function.returns or any(arg.annotation for arg in arguments.args)
+        or len(function.body)>10):
+        raise ValueError(hint)
+    allowed=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Assign,ast.Name,
+             ast.Load,ast.Store,ast.BinOp,ast.Add,ast.Sub,ast.Div,ast.Mult,ast.Constant,ast.Return,ast.Call)
+    for node in ast.walk(tree):
+        if not isinstance(node,allowed) or isinstance(node,ast.FunctionDef) and node is not function:
+            raise ValueError("Use simple arithmetic, exp, max and return.")
+        if isinstance(node,ast.Name) and node.id.startswith('_'):
+            raise ValueError("Use ordinary variable names.")
+        if isinstance(node,ast.Constant) and (type(node.value) not in (int,float) or abs(node.value)>10000):
+            raise ValueError("Use small numeric values.")
+        if isinstance(node,ast.Call) and not (isinstance(node.func,ast.Name) and
+            ((node.func.id=='exp' and len(node.args)==1) or (node.func.id=='max' and len(node.args)==2))):
+            raise ValueError("Use exp with one number or max with two numbers.")
+        if isinstance(node,ast.Assign) and any(not isinstance(target,ast.Name) or target.id in ('exp','max') for target in node.targets):
+            raise ValueError("Keep exp and max available for the calculation.")
+    state={'__builtins__':{'exp':math.exp,'max':max}}
+    exec(compile(tree,'workshop','exec'),state)
+    samples=[(2,1,1),(1000,999,0.5),(-1000,-1000,1.5),(-1000,1000,0.1),(8,4,5)]
+    first=''
+    for i,(left,right,temperature) in enumerate(samples):
+        args=(left,right) if task==25 else (left,right,temperature)
+        t=1 if task==25 else temperature
+        offset=max(left/t,right/t)
+        expected=math.exp(left/t-offset)/(math.exp(left/t-offset)+math.exp(right/t-offset))
+        try:
+            actual=state[name](*args)
+        except (OverflowError,ZeroDivisionError):
+            return [first,False,f"For {args}, subtract the largest scaled score before exponentiating.",[]]
+        if i==0:
+            first=repr(actual)
+        if type(actual) not in (int,float) or not math.isclose(actual,expected,rel_tol=1e-12,abs_tol=1e-12):
+            return [first,False,f"For {args}, return {expected:.8g}. Check scaling, shifting and normalization.",[]]
+    return [first,True,'',[]]
+
 def evaluate():
     if len(source)>800:
         raise ValueError("Keep the example under 800 characters.")
     tree=ast.parse(source)
+    if task in (25,26):
+        return check_softmax(tree)
     if task in (23,24):
         return check_brier(tree)
     if task in (21,22):

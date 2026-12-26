@@ -1,0 +1,938 @@
+{
+  "python": "3.12.14",
+  "torch": "2.9.1+cpu",
+  "fingerprints": [
+    "92b530c85f8782d10850f1c341ed652ae150a825e56eb370c7b7bc2d945ff3d0",
+    "d8a86c4621c86955db6640cdb9ef8052345de2d64e0dd678c7d106186a3b0552",
+    "0bbcf25bac43414a4652df3c22038d84f314ec09e0fb8f0b34c8bf0f872344f0",
+    "f636266f1548c1ca0c52debdcef524e838351053bebdd150157cec619e52c79b",
+    "de763e1c63ea710b12238ea7e59558e1d4651ea86651520edd4fd0982f653f81",
+    "ea663176a9d3e1693c94705252830b320c72624b75b0c7a9d3cc3d765ebd79bf",
+    "1b3c93d6327b3875902312ac79c82acee346362ca189f80f5f241e1314621ecd"
+  ],
+  "recordings": [
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([ 2.,  1., -1.], dtype=torch.float64)"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([ 2.,  1., -1.], dtype=torch.float64)"
+          ]
+        },
+        "torch.Size([3])\n"
+      ],
+      [
+        null,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([ 2.,  1., -1.], dtype=torch.float64)"
+          ]
+        },
+        "torch.Size([3])\ntorch.float64\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {},
+        ""
+      ],
+      [
+        3,
+        {
+          "score": [
+            "float",
+            "-2.0"
+          ]
+        },
+        ""
+      ],
+      [
+        6,
+        {
+          "score": [
+            "float",
+            "-2.0"
+          ]
+        },
+        ""
+      ],
+      [
+        7,
+        {
+          "score": [
+            "float",
+            "-2.0"
+          ],
+          "small": [
+            "float",
+            "0.1353352832366127"
+          ]
+        },
+        ""
+      ],
+      [
+        8,
+        {
+          "score": [
+            "float",
+            "-2.0"
+          ],
+          "small": [
+            "float",
+            "0.1353352832366127"
+          ],
+          "probability": [
+            "float",
+            "0.11920292202211755"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "score": [
+            "float",
+            "-2.0"
+          ],
+          "small": [
+            "float",
+            "0.1353352832366127"
+          ],
+          "probability": [
+            "float",
+            "0.11920292202211755"
+          ]
+        },
+        "0.11920292202211755\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {},
+        ""
+      ],
+      [
+        3,
+        {
+          "logits": [
+            "list",
+            "[2, 1, 0]"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "logits": [
+            "list",
+            "[2, 1, 0]"
+          ],
+          "high": [
+            "int",
+            "2"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "logits": [
+            "list",
+            "[2, 1, 0]"
+          ],
+          "high": [
+            "int",
+            "2"
+          ],
+          "score": [
+            "int",
+            "2"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "logits": [
+            "list",
+            "[2, 1, 0]"
+          ],
+          "high": [
+            "int",
+            "2"
+          ],
+          "score": [
+            "int",
+            "1"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "logits": [
+            "list",
+            "[2, 1, 0]"
+          ],
+          "high": [
+            "int",
+            "2"
+          ],
+          "score": [
+            "int",
+            "0"
+          ]
+        },
+        ""
+      ],
+      [
+        5,
+        {
+          "logits": [
+            "list",
+            "[2, 1, 0]"
+          ],
+          "high": [
+            "int",
+            "2"
+          ],
+          "weights": [
+            "list",
+            "[1.0, 0.36787944117144233, 0.1353352832366127]"
+          ]
+        },
+        ""
+      ],
+      [
+        6,
+        {
+          "logits": [
+            "list",
+            "[2, 1, 0]"
+          ],
+          "high": [
+            "int",
+            "2"
+          ],
+          "weights": [
+            "list",
+            "[1.0, 0.36787944117144233, 0.1353352832366127]"
+          ],
+          "total": [
+            "float",
+            "1.5032147244080551"
+          ]
+        },
+        ""
+      ],
+      [
+        6,
+        {
+          "logits": [
+            "list",
+            "[2, 1, 0]"
+          ],
+          "high": [
+            "int",
+            "2"
+          ],
+          "weights": [
+            "list",
+            "[1.0, 0.36787944117144233, 0.1353352832366127]"
+          ],
+          "total": [
+            "float",
+            "1.5032147244080551"
+          ],
+          "weight": [
+            "float",
+            "1.0"
+          ]
+        },
+        ""
+      ],
+      [
+        6,
+        {
+          "logits": [
+            "list",
+            "[2, 1, 0]"
+          ],
+          "high": [
+            "int",
+            "2"
+          ],
+          "weights": [
+            "list",
+            "[1.0, 0.36787944117144233, 0.1353352832366127]"
+          ],
+          "total": [
+            "float",
+            "1.5032147244080551"
+          ],
+          "weight": [
+            "float",
+            "0.36787944117144233"
+          ]
+        },
+        ""
+      ],
+      [
+        6,
+        {
+          "logits": [
+            "list",
+            "[2, 1, 0]"
+          ],
+          "high": [
+            "int",
+            "2"
+          ],
+          "weights": [
+            "list",
+            "[1.0, 0.36787944117144233, 0.1353352832366127]"
+          ],
+          "total": [
+            "float",
+            "1.5032147244080551"
+          ],
+          "weight": [
+            "float",
+            "0.1353352832366127"
+          ]
+        },
+        ""
+      ],
+      [
+        7,
+        {
+          "logits": [
+            "list",
+            "[2, 1, 0]"
+          ],
+          "high": [
+            "int",
+            "2"
+          ],
+          "weights": [
+            "list",
+            "[1.0, 0.36787944117144233, 0.1353352832366127]"
+          ],
+          "total": [
+            "float",
+            "1.5032147244080551"
+          ],
+          "probabilities": [
+            "list",
+            "[0.6652409557748218, 0.24472847105479764, 0.09003057317038046]"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "logits": [
+            "list",
+            "[2, 1, 0]"
+          ],
+          "high": [
+            "int",
+            "2"
+          ],
+          "weights": [
+            "list",
+            "[1.0, 0.36787944117144233, 0.1353352832366127]"
+          ],
+          "total": [
+            "float",
+            "1.5032147244080551"
+          ],
+          "probabilities": [
+            "list",
+            "[0.6652409557748218, 0.24472847105479764, 0.09003057317038046]"
+          ]
+        },
+        "[0.6652409557748218, 0.24472847105479764, 0.09003057317038046]\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([2., 1., 0.], dtype=torch.float64)"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([2., 1., 0.], dtype=torch.float64)"
+          ],
+          "binary": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([0.8808, 0.7311, 0.5000], dtype=torch.float64)"
+          ]
+        },
+        ""
+      ],
+      [
+        5,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([2., 1., 0.], dtype=torch.float64)"
+          ],
+          "binary": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([0.8808, 0.7311, 0.5000], dtype=torch.float64)"
+          ],
+          "choice": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([0.6652, 0.2447, 0.0900], dtype=torch.float64)"
+          ]
+        },
+        ""
+      ],
+      [
+        6,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([2., 1., 0.], dtype=torch.float64)"
+          ],
+          "binary": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([0.8808, 0.7311, 0.5000], dtype=torch.float64)"
+          ],
+          "choice": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([0.6652, 0.2447, 0.0900], dtype=torch.float64)"
+          ]
+        },
+        "tensor([0.8808, 0.7311, 0.5000], dtype=torch.float64)\n"
+      ],
+      [
+        null,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([2., 1., 0.], dtype=torch.float64)"
+          ],
+          "binary": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([0.8808, 0.7311, 0.5000], dtype=torch.float64)"
+          ],
+          "choice": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([0.6652, 0.2447, 0.0900], dtype=torch.float64)"
+          ]
+        },
+        "tensor([0.8808, 0.7311, 0.5000], dtype=torch.float64)\ntensor([0.6652, 0.2447, 0.0900], dtype=torch.float64)\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [1, 3]",
+            "tensor([[2., 1., 0.]], dtype=torch.float64)"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [1, 3]",
+            "tensor([[2., 1., 0.]], dtype=torch.float64)"
+          ],
+          "target": [
+            "Tensor torch.int64 \u00b7 shape [1]",
+            "tensor([1])"
+          ]
+        },
+        ""
+      ],
+      [
+        5,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [1, 3]",
+            "tensor([[2., 1., 0.]], dtype=torch.float64)"
+          ],
+          "target": [
+            "Tensor torch.int64 \u00b7 shape [1]",
+            "tensor([1])"
+          ],
+          "loss": [
+            "Tensor torch.float64 \u00b7 shape []",
+            "tensor(1.4076, dtype=torch.float64)"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [1, 3]",
+            "tensor([[2., 1., 0.]], dtype=torch.float64)"
+          ],
+          "target": [
+            "Tensor torch.int64 \u00b7 shape [1]",
+            "tensor([1])"
+          ],
+          "loss": [
+            "Tensor torch.float64 \u00b7 shape []",
+            "tensor(1.4076, dtype=torch.float64)"
+          ]
+        },
+        "1.4076059644443804\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([2., 1., 0.], dtype=torch.float64)"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([2., 1., 0.], dtype=torch.float64)"
+          ],
+          "temperature": [
+            "float",
+            "2.0"
+          ]
+        },
+        ""
+      ],
+      [
+        5,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([2., 1., 0.], dtype=torch.float64)"
+          ],
+          "temperature": [
+            "float",
+            "2.0"
+          ],
+          "scaled": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([1.0000, 0.5000, 0.0000], dtype=torch.float64)"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "logits": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([2., 1., 0.], dtype=torch.float64)"
+          ],
+          "temperature": [
+            "float",
+            "2.0"
+          ],
+          "scaled": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([1.0000, 0.5000, 0.0000], dtype=torch.float64)"
+          ]
+        },
+        "tensor([0.5065, 0.3072, 0.1863], dtype=torch.float64)\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "weights": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([0.6000, 0.3000, 0.1000], dtype=torch.float64)"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "weights": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([0.6000, 0.3000, 0.1000], dtype=torch.float64)"
+          ],
+          "generator": [
+            "Generator",
+            "initial seed 42"
+          ]
+        },
+        ""
+      ],
+      [
+        5,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "weights": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([0.6000, 0.3000, 0.1000], dtype=torch.float64)"
+          ],
+          "generator": [
+            "Generator",
+            "initial seed 42"
+          ],
+          "index": [
+            "Tensor torch.int64 \u00b7 shape [1]",
+            "tensor([0])"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "torch": [
+            "module",
+            "torch"
+          ],
+          "weights": [
+            "Tensor torch.float64 \u00b7 shape [3]",
+            "tensor([0.6000, 0.3000, 0.1000], dtype=torch.float64)"
+          ],
+          "generator": [
+            "Generator",
+            "initial seed 42"
+          ],
+          "index": [
+            "Tensor torch.int64 \u00b7 shape [1]",
+            "tensor([0])"
+          ]
+        },
+        "0\n"
+      ]
+    ]
+  ],
+  "cases": [
+    {
+      "logits": [
+        2,
+        1,
+        0,
+        -1
+      ],
+      "temperature": 1,
+      "target": 0,
+      "softmax": [
+        0.6439142598879724,
+        0.23688281808991016,
+        0.08714431874203257,
+        0.03205860328008499
+      ],
+      "sigmoid": [
+        0.8807970779778823,
+        0.7310585786300049,
+        0.5,
+        0.2689414213699951
+      ],
+      "loss": 0.44018969856119533
+    },
+    {
+      "logits": [
+        2,
+        1,
+        0,
+        -1
+      ],
+      "temperature": 0.1,
+      "target": 2,
+      "softmax": [
+        0.9999546000702375,
+        4.5397868608862414e-05,
+        2.0610600462088695e-09,
+        9.357198133414646e-14
+      ],
+      "sigmoid": [
+        0.8807970779778823,
+        0.7310585786300049,
+        0.5,
+        0.2689414213699951
+      ],
+      "loss": 20.00004540096037
+    },
+    {
+      "logits": [
+        2,
+        1,
+        0,
+        -1
+      ],
+      "temperature": 5,
+      "target": 1,
+      "softmax": [
+        0.32917882930128367,
+        0.2695088308111684,
+        0.22065516801119428,
+        0.18065717187635372
+      ],
+      "sigmoid": [
+        0.8807970779778823,
+        0.7310585786300049,
+        0.5,
+        0.2689414213699951
+      ],
+      "loss": 1.3111541217815443
+    },
+    {
+      "logits": [
+        1000,
+        -1000
+      ],
+      "temperature": 0.1,
+      "target": 1,
+      "softmax": [
+        1.0,
+        0.0
+      ],
+      "sigmoid": [
+        1.0,
+        0.0
+      ],
+      "loss": 20000.0
+    },
+    {
+      "logits": [
+        -1000,
+        -1000,
+        -1000
+      ],
+      "temperature": 1,
+      "target": 2,
+      "softmax": [
+        0.3333333333333333,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      "sigmoid": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "loss": 1.0986122886681098
+    },
+    {
+      "logits": [
+        -1000,
+        -999,
+        -998
+      ],
+      "temperature": 1,
+      "target": 1,
+      "softmax": [
+        0.09003057317038045,
+        0.2447284710547976,
+        0.6652409557748218
+      ],
+      "sigmoid": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "loss": 1.4076059644443804
+    }
+  ]
+}

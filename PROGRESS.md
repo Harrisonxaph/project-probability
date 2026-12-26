@@ -28,3 +28,8 @@ Next milestone is M5, Conditional Probability.
 Six lessons connect Boolean logic and nested conditions to labelled draw trees, exact joint paths, both conditional directions and independence. Sensor counts provide a second context for contingency tables. The browser sampler supports seeded batches and replay. Learners can repair a nested Python branch locally and transfer the logic to classifying fictional sensor checks. Lesson position persists locally. Mobile checks use browser emulation.
 
 Next milestone is M6, Decision Laboratory.
+
+## M6 Decision Laboratory
+Five lessons introduce function definitions, arguments, return values, expected fuel, risk thresholds and uncertain assumptions. Learners evaluate two fictional probe routes, save a baseline and inspect each weighted cost and reason for eligibility. The recorded inspector shows calls and return values. Two optional local Python exercises check that learner functions return a weighted value as needed by the caller. Lesson position persists and scenario history is session data.
+
+Next milestone is M7, Monte Carlo Laboratory.

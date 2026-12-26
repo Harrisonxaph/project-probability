@@ -743,3 +743,46 @@ dialog:has(#sensor-form) article {
 #sensor-form .condition-fields {
   align-items: end;
 }
+#decision-lesson {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+}
+.decision-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+  align-items: end;
+}
+#decision-form fieldset {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  min-width: 0;
+  margin: 0 0 8px;
+  padding: 4px 10px 8px;
+}
+#decision-form legend {
+  color: var(--cyan);
+  padding-inline: 4px;
+}
+#decision-form button {
+  margin-inline: 0 4px;
+}
+#decision-state {
+  white-space: pre-line;
+}
+#mission-preferred {
+  color: var(--cyan);
+  font-weight: 650;
+}
+#mission-error:empty {
+  display: none;
+}
+#mission-baseline {
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+dialog:has(#decision-lesson) article,
+dialog:has(#decision-form) article {
+  white-space: normal;
+}

@@ -22,6 +22,12 @@ export const topics = [
   "Uniform distribution",
   "Binomial distribution",
   "Normal distribution",
+  "Boolean logic",
+  "Nested conditions",
+  "Dependence",
+  "Joint probability",
+  "Conditional probability",
+  "Independence",
 ];
 export const levels = {
   Viewed: 1,
@@ -51,6 +57,10 @@ export function restore(raw) {
       (!Number.isInteger(p.distributionLesson) ||
         p.distributionLesson < 0 ||
         p.distributionLesson > 11)) ||
+    (p.conditionLesson !== undefined &&
+      (!Number.isInteger(p.conditionLesson) ||
+        p.conditionLesson < 0 ||
+        p.conditionLesson > 5)) ||
     !Array.isArray(p.events) ||
     !p.events.every(
       (e) =>

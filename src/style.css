@@ -687,3 +687,59 @@ dialog:has(#distribution-shape) article {
   grid-column: 1 / -1;
   grid-row: 2;
 }
+.condition-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+#condition-lesson,
+#condition-bag select {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+}
+.branch-tree,
+.branch-tree ul {
+  list-style: none;
+  padding-inline-start: 14px;
+}
+.branch-tree {
+  padding-inline-start: 0;
+}
+.branch-tree ul {
+  border-inline-start: 1px solid var(--line);
+}
+.branch-tree li {
+  margin-block: 9px;
+}
+.branch-tree small {
+  display: block;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+}
+.branch-tree [data-colour="Red"] {
+  color: #ffacb3;
+}
+.branch-tree [data-colour="Blue"] {
+  color: #91dfff;
+}
+.condition-results dd {
+  margin: 0 0 6px;
+  color: var(--cyan);
+}
+#condition-state {
+  white-space: pre-line;
+}
+#draw-error:empty,
+#sensor-error:empty {
+  display: none;
+}
+dialog:has(#condition-lesson) article,
+dialog:has(#condition-bag) article,
+dialog:has(#sensor-form) article {
+  white-space: normal;
+}
+#sensor-form .condition-fields {
+  align-items: end;
+}

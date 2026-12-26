@@ -20,9 +20,10 @@ def check_function(tree):
         18: ('obstacle_posterior',['prior','signal_if_blocked','signal_if_clear']),
         27: ('measurement_weight',['predicted','likelihood']),
         28: ('cell_probability',['weight','total']),
+        30: ('remaining_share',['weight','searched']),
     }[task]
     bayes=task in (17,18)
-    tracking=task in (27,28)
+    tracking=task in (27,28,30)
     hint=f"Define {name}({', '.join(parameters)}) and return the calculated number."
     if len(tree.body)!=1 or not isinstance(tree.body[0],ast.FunctionDef):
         raise ValueError(hint)
@@ -59,6 +60,8 @@ def check_function(tree):
         (0.25,2,10),(0,7,13),(1,4,15),(0.6,9,3),(0.1,0,5)]
     if tracking:
         cases=[(0.5,0.75,0),(0,0,0),(0.125,0.5,0),(0.8,1,0),(0.25,0.25,0)]
+    if task==30:
+        cases=[(0.5,0.3,0),(0,1,0),(0.2,0.8,0),(0.8,0,0),(0.25,0.5,0)]
     for index,(p,second,third) in enumerate(cases):
         with contextlib.redirect_stdout(io.StringIO()) as output:
             try:
@@ -66,7 +69,10 @@ def check_function(tree):
             except ZeroDivisionError:
                 return [first_result,False,"Check the evidence denominator before dividing. Return None if it is zero.",[]]
         if tracking:
-            expected=p*second if task==27 else (p/second if second else None)
+            if task==30:
+                expected=p/(1-second) if second<1 else None
+            else:
+                expected=p*second if task==27 else (p/second if second else None)
         elif bayes:
             weight=p*second
             evidence=weight+(1-p)*third
@@ -252,10 +258,58 @@ def check_softmax(tree):
             return [first,False,f"For {args}, return {expected:.8g}. Check scaling, shifting and normalization.",[]]
     return [first,True,'',[]]
 
+def check_selector(tree):
+    hint="Define choose_sector(weights) and return the first index with the largest weight, or None for an empty list."
+    if len(tree.body)!=1 or not isinstance(tree.body[0],ast.FunctionDef):
+        raise ValueError(hint)
+    function=tree.body[0]
+    args=function.args
+    if (function.name!="choose_sector" or [arg.arg for arg in args.args]!=['weights']
+        or args.defaults or args.posonlyargs or args.kwonlyargs or args.vararg or args.kwarg
+        or function.decorator_list or function.returns or any(arg.annotation for arg in args.args)):
+        raise ValueError(hint)
+    allowed=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Assign,ast.Name,
+        ast.Load,ast.Store,ast.Constant,ast.Return,ast.If,ast.Compare,ast.Gt,ast.Eq,ast.Not,
+        ast.UnaryOp,ast.Subscript,ast.For,ast.Call,ast.Attribute)
+    def named_call(node,name):
+        return isinstance(node,ast.Call) and isinstance(node.func,ast.Name) and node.func.id==name
+    for node in ast.walk(tree):
+        if not isinstance(node,allowed) or isinstance(node,ast.FunctionDef) and node is not function:
+            raise ValueError("Use simple assignments, comparisons and a loop or index lookup.")
+        if isinstance(node,ast.Name) and (node.id.startswith('_') or isinstance(node.ctx,ast.Store) and
+            node.id in ('weights','range','len','max')):
+            raise ValueError("Keep the supplied weights unchanged.")
+        if isinstance(node,ast.Assign) and any(not isinstance(target,ast.Name) for target in node.targets):
+            raise ValueError("Assign to an ordinary variable.")
+        if isinstance(node,ast.Attribute) and not (isinstance(node.value,ast.Name) and
+            node.value.id=='weights' and node.attr=='index'):
+            raise ValueError("Only weights.index is available here.")
+        if isinstance(node,ast.Call) and (len(node.args)!=1 or
+            not (isinstance(node.func,ast.Attribute) or isinstance(node.func,ast.Name) and node.func.id in ('max','len','range'))):
+            raise ValueError("Use max, len, range or weights.index with one input.")
+        if isinstance(node,ast.For) and (node not in function.body or not isinstance(node.target,ast.Name)
+            or not named_call(node.iter,'range') or len(node.iter.args)!=1
+            or not named_call(node.iter.args[0],'len') or len(node.iter.args[0].args)!=1
+            or not isinstance(node.iter.args[0].args[0],ast.Name) or node.iter.args[0].args[0].id!='weights' or node.orelse):
+            raise ValueError("Use a single loop over range(len(weights)).")
+    state={'__builtins__':{'max':max,'len':len,'range':range}}
+    exec(compile(tree,'workshop','exec'),state)
+    first=''
+    for i,weights in enumerate([[0.2,0.6,0.2],[0.3,0.3,0.1],[0.1,0,0.3,0.6],[0],[]]):
+        expected=weights.index(max(weights)) if weights else None
+        actual=state['choose_sector'](weights[:])
+        if i==0:
+            first=repr(actual)
+        if (actual is not None if expected is None else type(actual) is not int or actual!=expected):
+            return [first,False,f"For {weights}, return {expected}. Use the earliest winning index.",[]]
+    return [first,True,'',[]]
+
 def evaluate():
     if len(source)>800:
         raise ValueError("Keep the example under 800 characters.")
     tree=ast.parse(source)
+    if task==29:
+        return check_selector(tree)
     if task in (25,26):
         return check_softmax(tree)
     if task in (23,24):
@@ -264,7 +318,7 @@ def evaluate():
         return check_classifier(tree)
     if task in (19,20):
         return check_network(tree)
-    if task in (13,14,17,18,27,28):
+    if task in (13,14,17,18,27,28,30):
         return check_function(tree)
     extra=(ast.For,ast.If,ast.Compare,ast.Eq,ast.AugAssign,ast.Add)
     boolean_nodes=(ast.BoolOp,ast.And,ast.Or,ast.UnaryOp,ast.Not)

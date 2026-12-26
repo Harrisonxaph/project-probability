@@ -68,3 +68,8 @@ Next milestone is M13, Tracking Under Uncertainty.
 Six lessons introduce coordinates, noisy motion, likelihood weighting, normalization, systematic resampling and probability maps. Learners can follow an exact grid and a particle approximation on a rail, then extend the model to two dimensions. The lab separates a particle-support failure from a report that is impossible under the grid model. Seeded readings can be replayed by phase, undone and exported. The Python workshop checks weighting and guarded normalization.
 
 Next milestone is M14, Spacecraft Search and Rescue.
+
+## M14 Spacecraft Search and Rescue
+The capstone integrates a last known position, estimated movement fuel, clamped drift, intermittent noisy reports, and limited perfect scans. Learners can compare predictions with signal and negative-scan updates, inspect individual cells, and review or export a mission. A matched comparison reports successes, failures, scan counts, intervals and exclusive successes. The local Python workshop independently checks sector selection and a transfer normalization task. Qualification combines separate Python, mathematics and AI reasoning evidence. The AI Engineering Laboratory hub links the completed AI labs.
+
+M0–M14 are implemented. The [release-readiness assessment](RELEASE_READINESS.md) records verification and remaining release checks.

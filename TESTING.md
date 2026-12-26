@@ -43,3 +43,6 @@ The default test suite checks the lesson source fingerprints, re-executes the pl
 
 ## M13 Tracking Under Uncertainty
 `python3 tracking_reference.py --test` verifies six plain CPython teaching recordings. Model tests compare a rail update with hand-calculated weights, check motion and sensor boundaries, verify normalized map mass and bounded particle coordinates, check repeatability, and exercise both zero-weight cases. Browser tests inspect all phases, switch to a 35-cell map, export history, and complete local Python repair and transfer offline. Chromium captures the rail and the two-dimensional map.
+
+## M14 Spacecraft Search and Rescue
+The CPython fixture check verifies four authored lesson recordings. Model tests cover predicted mass, a negative scan, zero evidence, stationarity after fuel exhaustion, invalid settings, deterministic matched comparisons, bounded histories and perfect signals. In the perfect-signal test the probability-guided policy succeeds on every mission. Browser checks play a successful mission and an exhausted one, inspect map layers and replay, export the mission, compare policies and complete the three qualification checks offline. Chromium captures the mission and matched-results views. See [release readiness](RELEASE_READINESS.md) for the final assessment.

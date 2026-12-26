@@ -82,6 +82,14 @@ export const topics = [
   "Particle resampling",
   "Spatial probability maps",
   "Tracking implementation",
+  "Rescue assumptions",
+  "Rescue evidence",
+  "Rescue search updates",
+  "Search policy evaluation",
+  "Rescue implementation",
+  "Rescue transfer",
+  "Rescue qualification mathematics",
+  "Rescue qualification reasoning",
 ];
 export const levels = {
   Viewed: 1,
@@ -147,6 +155,10 @@ export function restore(raw) {
       (!Number.isInteger(p.trackingLesson) ||
         p.trackingLesson < 0 ||
         p.trackingLesson > 5)) ||
+    (p.rescueLesson !== undefined &&
+      (!Number.isInteger(p.rescueLesson) ||
+        p.rescueLesson < 0 ||
+        p.rescueLesson > 3)) ||
     !Array.isArray(p.events) ||
     !p.events.every(
       (e) =>

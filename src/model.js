@@ -28,6 +28,11 @@ export const topics = [
   "Joint probability",
   "Conditional probability",
   "Independence",
+  "Function definitions",
+  "Expected value",
+  "Decision risk",
+  "Decision thresholds",
+  "Decision under uncertainty",
 ];
 export const levels = {
   Viewed: 1,
@@ -61,6 +66,10 @@ export function restore(raw) {
       (!Number.isInteger(p.conditionLesson) ||
         p.conditionLesson < 0 ||
         p.conditionLesson > 5)) ||
+    (p.decisionLesson !== undefined &&
+      (!Number.isInteger(p.decisionLesson) ||
+        p.decisionLesson < 0 ||
+        p.decisionLesson > 4)) ||
     !Array.isArray(p.events) ||
     !p.events.every(
       (e) =>

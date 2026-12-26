@@ -1,0 +1,600 @@
+{
+  "version": "3.12.14",
+  "recordings": [
+    [
+      {
+        "event": "line",
+        "line": 1,
+        "scope": "<module>",
+        "state": {},
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 3,
+        "scope": "<module>",
+        "state": {},
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "call",
+        "line": 1,
+        "scope": "fuel",
+        "state": {
+          "laps": [
+            "int",
+            "2"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 2,
+        "scope": "fuel",
+        "state": {
+          "laps": [
+            "int",
+            "2"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "return",
+        "line": 2,
+        "scope": "fuel",
+        "state": {
+          "laps": [
+            "int",
+            "2"
+          ]
+        },
+        "output": "",
+        "value": [
+          "int",
+          "6"
+        ]
+      },
+      {
+        "event": "line",
+        "line": 4,
+        "scope": "<module>",
+        "state": {
+          "used": [
+            "int",
+            "6"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "return",
+        "line": 4,
+        "scope": "<module>",
+        "state": {
+          "used": [
+            "int",
+            "6"
+          ]
+        },
+        "output": "6\n",
+        "value": null
+      }
+    ],
+    [
+      {
+        "event": "line",
+        "line": 1,
+        "scope": "<module>",
+        "state": {},
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 4,
+        "scope": "<module>",
+        "state": {},
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "call",
+        "line": 1,
+        "scope": "expected_fuel",
+        "state": {
+          "storm_chance": [
+            "float",
+            "0.25"
+          ],
+          "clear": [
+            "int",
+            "2"
+          ],
+          "storm": [
+            "int",
+            "10"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 2,
+        "scope": "expected_fuel",
+        "state": {
+          "storm_chance": [
+            "float",
+            "0.25"
+          ],
+          "clear": [
+            "int",
+            "2"
+          ],
+          "storm": [
+            "int",
+            "10"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 3,
+        "scope": "expected_fuel",
+        "state": {
+          "storm_chance": [
+            "float",
+            "0.25"
+          ],
+          "clear": [
+            "int",
+            "2"
+          ],
+          "storm": [
+            "int",
+            "10"
+          ],
+          "clear_chance": [
+            "float",
+            "0.75"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "return",
+        "line": 3,
+        "scope": "expected_fuel",
+        "state": {
+          "storm_chance": [
+            "float",
+            "0.25"
+          ],
+          "clear": [
+            "int",
+            "2"
+          ],
+          "storm": [
+            "int",
+            "10"
+          ],
+          "clear_chance": [
+            "float",
+            "0.75"
+          ]
+        },
+        "output": "",
+        "value": [
+          "float",
+          "4.0"
+        ]
+      },
+      {
+        "event": "line",
+        "line": 5,
+        "scope": "<module>",
+        "state": {
+          "average": [
+            "float",
+            "4.0"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "return",
+        "line": 5,
+        "scope": "<module>",
+        "state": {
+          "average": [
+            "float",
+            "4.0"
+          ]
+        },
+        "output": "4.0\n",
+        "value": null
+      }
+    ],
+    [
+      {
+        "event": "line",
+        "line": 1,
+        "scope": "<module>",
+        "state": {},
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 2,
+        "scope": "<module>",
+        "state": {
+          "limit": [
+            "int",
+            "6"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 3,
+        "scope": "<module>",
+        "state": {
+          "limit": [
+            "int",
+            "6"
+          ],
+          "storm_cost": [
+            "int",
+            "10"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 4,
+        "scope": "<module>",
+        "state": {
+          "limit": [
+            "int",
+            "6"
+          ],
+          "storm_cost": [
+            "int",
+            "10"
+          ],
+          "storm_chance": [
+            "float",
+            "0.25"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 5,
+        "scope": "<module>",
+        "state": {
+          "limit": [
+            "int",
+            "6"
+          ],
+          "storm_cost": [
+            "int",
+            "10"
+          ],
+          "storm_chance": [
+            "float",
+            "0.25"
+          ],
+          "risk": [
+            "int",
+            "0"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 6,
+        "scope": "<module>",
+        "state": {
+          "limit": [
+            "int",
+            "6"
+          ],
+          "storm_cost": [
+            "int",
+            "10"
+          ],
+          "storm_chance": [
+            "float",
+            "0.25"
+          ],
+          "risk": [
+            "int",
+            "0"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 7,
+        "scope": "<module>",
+        "state": {
+          "limit": [
+            "int",
+            "6"
+          ],
+          "storm_cost": [
+            "int",
+            "10"
+          ],
+          "storm_chance": [
+            "float",
+            "0.25"
+          ],
+          "risk": [
+            "float",
+            "0.25"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "return",
+        "line": 7,
+        "scope": "<module>",
+        "state": {
+          "limit": [
+            "int",
+            "6"
+          ],
+          "storm_cost": [
+            "int",
+            "10"
+          ],
+          "storm_chance": [
+            "float",
+            "0.25"
+          ],
+          "risk": [
+            "float",
+            "0.25"
+          ]
+        },
+        "output": "0.25\n",
+        "value": null
+      }
+    ],
+    [
+      {
+        "event": "line",
+        "line": 1,
+        "scope": "<module>",
+        "state": {},
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 3,
+        "scope": "<module>",
+        "state": {},
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "call",
+        "line": 1,
+        "scope": "qualifies",
+        "state": {
+          "risk": [
+            "float",
+            "0.25"
+          ],
+          "maximum": [
+            "float",
+            "0.2"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 2,
+        "scope": "qualifies",
+        "state": {
+          "risk": [
+            "float",
+            "0.25"
+          ],
+          "maximum": [
+            "float",
+            "0.2"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "return",
+        "line": 2,
+        "scope": "qualifies",
+        "state": {
+          "risk": [
+            "float",
+            "0.25"
+          ],
+          "maximum": [
+            "float",
+            "0.2"
+          ]
+        },
+        "output": "",
+        "value": [
+          "bool",
+          "False"
+        ]
+      },
+      {
+        "event": "line",
+        "line": 4,
+        "scope": "<module>",
+        "state": {
+          "direct": [
+            "bool",
+            "False"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "return",
+        "line": 4,
+        "scope": "<module>",
+        "state": {
+          "direct": [
+            "bool",
+            "False"
+          ]
+        },
+        "output": "False\n",
+        "value": null
+      }
+    ],
+    [
+      {
+        "event": "line",
+        "line": 1,
+        "scope": "<module>",
+        "state": {},
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 2,
+        "scope": "<module>",
+        "state": {
+          "clear_cost": [
+            "int",
+            "2"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 3,
+        "scope": "<module>",
+        "state": {
+          "clear_cost": [
+            "int",
+            "2"
+          ],
+          "storm_cost": [
+            "int",
+            "10"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 4,
+        "scope": "<module>",
+        "state": {
+          "clear_cost": [
+            "int",
+            "2"
+          ],
+          "storm_cost": [
+            "int",
+            "10"
+          ],
+          "p": [
+            "float",
+            "0.5"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "line",
+        "line": 5,
+        "scope": "<module>",
+        "state": {
+          "clear_cost": [
+            "int",
+            "2"
+          ],
+          "storm_cost": [
+            "int",
+            "10"
+          ],
+          "p": [
+            "float",
+            "0.5"
+          ],
+          "average": [
+            "float",
+            "6.0"
+          ]
+        },
+        "output": "",
+        "value": null
+      },
+      {
+        "event": "return",
+        "line": 5,
+        "scope": "<module>",
+        "state": {
+          "clear_cost": [
+            "int",
+            "2"
+          ],
+          "storm_cost": [
+            "int",
+            "10"
+          ],
+          "p": [
+            "float",
+            "0.5"
+          ],
+          "average": [
+            "float",
+            "6.0"
+          ]
+        },
+        "output": "6.0\n",
+        "value": null
+      }
+    ]
+  ]
+}

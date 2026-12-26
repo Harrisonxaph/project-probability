@@ -19,3 +19,6 @@ The Node checks cover exact conversion, display rounding, endpoints, decimal pre
 
 ## M5 Conditional Probability
 The Python reference check verifies six complete recordings, the Boolean type, and the skipped inner branch when the first ball is Blue. Node verifies normalization and both replacement modes, both conditional directions, exact independence, absent events, invalid input and reproducible 100,000-trial draws. Playwright exercises the tree, observed table, export and replay, Python repair and transfer, and lesson resume offline. Chromium captures the tree and sensor table at phone width.
+
+## M6 Decision Laboratory
+The Python reference check verifies five recordings, including function argument state and the returned weighted mean. Node checks integer expected fuel, the inclusive threshold, exact fuel fits, ties, zero and full storm chance, impossible routes and invalid inputs. Browser checks inspect CPython calls, compare a saved baseline, export scenario history, check arithmetic, run return-value repair and transfer offline, and resume the lesson. Chromium captures the planner and route comparison.

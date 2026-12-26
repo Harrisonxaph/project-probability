@@ -12,10 +12,54 @@ onmessage = async ({ data }) => {
       JSON.parse(
         await py.runPythonAsync(`
 import ast, random, io, contextlib, json, types, math
+def check_function(tree):
+    name, first, last = ('expected_fuel','storm_chance','storm') if task==13 else ('expected_time','blocked_chance','blocked')
+    hint=f"Define {name}({first}, clear, {last}) and return the weighted number."
+    if len(tree.body)!=1 or not isinstance(tree.body[0],ast.FunctionDef):
+        raise ValueError(hint)
+    function=tree.body[0]
+    arguments=function.args
+    if (function.name!=name or [arg.arg for arg in arguments.args]!=[first,'clear',last]
+        or arguments.defaults or arguments.posonlyargs or arguments.kwonlyargs
+        or arguments.vararg or arguments.kwarg or function.decorator_list
+        or function.returns or any(arg.annotation for arg in arguments.args)
+        or len(function.body)>10):
+        raise ValueError(hint)
+    allowed=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Assign,ast.Name,
+             ast.Load,ast.Store,ast.BinOp,ast.Add,ast.Sub,ast.Mult,ast.Div,ast.Constant,
+             ast.Return,ast.Call,ast.Expr)
+    for node in ast.walk(tree):
+        if not isinstance(node,allowed) or isinstance(node,ast.FunctionDef) and node is not function:
+            raise ValueError("Use a short function with numeric assignments and return.")
+        if isinstance(node,ast.Name) and node.id.startswith('_'):
+            raise ValueError("Use a plain variable name.")
+        if isinstance(node,ast.Constant) and (type(node.value) not in (int,float) or abs(node.value)>10000):
+            raise ValueError("Use small numeric values.")
+        if isinstance(node,ast.Call) and not (isinstance(node.func,ast.Name) and node.func.id=='print' and len(node.args)<=1):
+            raise ValueError("Use arithmetic in the function. The checker calls it for you.")
+        if isinstance(node,ast.Assign) and any(not isinstance(t,ast.Name) or t.id=='print' for t in node.targets):
+            raise ValueError("Assign values to ordinary variable names.")
+    state={'__builtins__':{'print':print}}
+    exec(compile(tree,'workshop','exec'),state)
+    first_result=''
+    for index,(p,clear,adverse) in enumerate([(0.25,2,10),(0,7,13),(1,4,15),(0.6,9,3),(0.1,0,5)]):
+        with contextlib.redirect_stdout(io.StringIO()) as output:
+            result=state[name](p,clear,adverse)
+        expected=(1-p)*clear+p*adverse
+        if not index:
+            first_result=repr(result)
+        if type(result) not in (int,float) or not math.isclose(result,expected,rel_tol=1e-12,abs_tol=1e-12):
+            return [first_result,False,f"For chance {p}, clear cost {clear} and other cost {adverse}, return {expected}. A print statement sends text to the screen.",[]]
+        if output.getvalue():
+            return [first_result,False,"Return the number without printing inside the function.",[]]
+    return [first_result,True,'',[]]
+
 def evaluate():
     if len(source)>800:
         raise ValueError("Keep the example under 800 characters.")
     tree=ast.parse(source)
+    if task>=13:
+        return check_function(tree)
     extra=(ast.For,ast.If,ast.Compare,ast.Eq,ast.AugAssign,ast.Add)
     boolean_nodes=(ast.BoolOp,ast.And,ast.Or,ast.UnaryOp,ast.Not)
     dictionary_nodes=(ast.Dict,ast.Subscript)

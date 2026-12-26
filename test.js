@@ -1,3 +1,4 @@
+import { evaluateMission, missionDefaults } from "./src/decision-model.js";
 import { contingency, drawTree, simulation } from "./src/condition-model.js";
 import {
   parseValues,
@@ -158,6 +159,49 @@ assert.equal(
 assert.deepEqual(conditionalRun, simulation(2, 1, false, 42, 100000));
 assert.throws(() => simulation(2, 1, false, -1, 10));
 assert.throws(() => simulation(2, 1, false, 0, 100001));
+const mission = evaluateMission(missionDefaults);
+assert.deepEqual(
+  mission.routes.map((route) => route.expectedHundredths),
+  [400, 500],
+);
+assert.deepEqual(
+  mission.routes.map((route) => route.risk),
+  [25, 0],
+);
+assert.deepEqual(mission.preferred, ["Direct route"]);
+assert.deepEqual(
+  evaluateMission({ ...missionDefaults, riskLimit: 24 }).preferred,
+  ["Sheltered route"],
+);
+assert.deepEqual(
+  evaluateMission({ ...missionDefaults, steadyFuel: 4 }).preferred,
+  ["Direct route", "Sheltered route"],
+);
+assert.deepEqual(
+  evaluateMission({ ...missionDefaults, fuelLimit: 0, riskLimit: 0 }).preferred,
+  [],
+);
+assert.equal(
+  evaluateMission({ ...missionDefaults, fuelLimit: 10 }).routes[0].risk,
+  0,
+);
+assert.equal(
+  evaluateMission({ ...missionDefaults, storm: 0 }).routes[0]
+    .expectedHundredths,
+  200,
+);
+assert.equal(
+  evaluateMission({ ...missionDefaults, storm: 100 }).routes[0].risk,
+  100,
+);
+assert.equal(
+  evaluateMission({ ...missionDefaults, clearFuel: 10, stormFuel: 10 })
+    .routes[0].risk,
+  100,
+);
+assert.throws(() => evaluateMission({ ...missionDefaults, riskLimit: -1 }));
+assert.throws(() => evaluateMission({ ...missionDefaults, storm: 101 }));
+assert.throws(() => evaluateMission({ ...missionDefaults, fuelLimit: 2.1 }));
 const server = spawn(
   "python3",
   ["-m", "http.server", "8051", "--bind", "127.0.0.1", "-d", "dist"],
@@ -533,6 +577,90 @@ try {
       await p.reload();
       await click("#conditions");
       assert.equal(await text("article h3"), "A check inside a check");
+      await click("#close");
+      await click("#decisions");
+      await p.selectOption("#decision-lesson", "1");
+      await button("Step through Python");
+      await p.waitForSelector("#decision-step");
+      for (let i = 0; i < 2; i++) await button("Next");
+      assert.match(await text("#decision-step"), /Call expected_fuel/);
+      assert.match(
+        await text("#decision-state"),
+        /storm_chance \(float\).*0.25/,
+      );
+      for (let i = 0; i < 3; i++) await button("Next");
+      assert.match(await text("#decision-step"), /Return 4.0 \(float\)/);
+      await button("Previous");
+      await button("Next");
+      await button("Open the mission planner");
+      assert.match(
+        await text("#mission-preferred"),
+        /Direct route is preferred/,
+      );
+      await button("Save as baseline");
+      await p.fill('#decision-form input[name="riskLimit"]', "20");
+      await button("Evaluate routes");
+      assert.match(
+        await text("#mission-preferred"),
+        /Sheltered route is preferred/,
+      );
+      assert.match(
+        await text("#mission-baseline"),
+        /Direct route is preferred/,
+      );
+      await p.fill('#decision-form input[name="riskLimit"]', "25");
+      await p.fill('#decision-form input[name="steadyFuel"]', "4");
+      await button("Evaluate routes");
+      assert.match(await text("#mission-preferred"), /Tie/);
+      if (engine === chromium) {
+        await p.locator("dialog").evaluate((dialog) => {
+          dialog.scrollTop = 0;
+        });
+        await p.screenshot({ path: "docs/m6-planner.png" });
+        await p
+          .locator("#mission-preferred")
+          .evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m6-comparison.png" });
+      }
+      await p.fill('#decision-form input[name="fuelLimit"]', "0");
+      await p.fill('#decision-form input[name="riskLimit"]', "0");
+      await button("Evaluate routes");
+      assert.match(await text("#mission-preferred"), /Neither route meets/);
+      await click("#mission-history-group summary");
+      const missionExport = p.waitForEvent("download");
+      await button("Export mission decisions");
+      assert.equal(
+        (await missionExport).suggestedFilename(),
+        "odds-mission-decisions.json",
+      );
+      await button("Check your calculation");
+      await p.fill("#decision-check input", "4");
+      await button("Check forecast");
+      assert.match(
+        await text("article [role=status]"),
+        /weighted average is 4/,
+      );
+      await button("Transfer to Python");
+      await button("Repair expected fuel");
+      await run(/return 4.0/);
+      await p.fill(
+        "textarea",
+        "def expected_fuel(storm_chance, clear, storm):\n    return (1 - storm_chance) * clear + storm_chance * storm",
+      );
+      await run(/Passed five function/);
+      await button("Estimate robot travel time");
+      await p.fill(
+        "textarea",
+        "def expected_time(blocked_chance, clear, blocked):\n    return (1 - blocked_chance) * clear + blocked_chance * blocked",
+      );
+      await run(/Passed five function/);
+      await click("#close");
+      await p.reload();
+      await click("#decisions");
+      assert.equal(
+        await text("article h3"),
+        "Average outcomes with unequal chances",
+      );
       assert.deepEqual(errors, []);
       console.log(engine.name(), "passed");
     } finally {

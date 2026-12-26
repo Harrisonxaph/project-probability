@@ -959,3 +959,42 @@ dialog:has(#classifier-lesson) article,
 dialog:has(#classifier-fit) article {
   white-space: normal;
 }
+#confidence-lesson,
+#confidence-method {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+}
+.confidence-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+  align-items: end;
+}
+.confidence-fields output,
+#confidence-comparison {
+  color: var(--cyan);
+  font-weight: 650;
+}
+.confidence-figure {
+  margin: 14px 0;
+}
+.confidence-figure svg {
+  display: block;
+  width: 100%;
+  max-height: 330px;
+}
+.confidence-figure text {
+  fill: #e4e7f6;
+  font:
+    11px system-ui,
+    sans-serif;
+}
+#confidence-state {
+  white-space: pre-line;
+}
+dialog:has(#confidence-lesson) article,
+dialog:has(#confidence-forecast) article,
+dialog:has(#confidence-fit) article {
+  white-space: normal;
+}

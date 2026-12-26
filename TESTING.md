@@ -34,3 +34,6 @@ The Python reference check verifies four plain CPython recordings. Model checks 
 
 ## M10 Probabilistic Machine Learning
 `python3 classification_reference.py --test` verifies six plain CPython teaching recordings. Node checks binary inputs, disjoint IDs, both labels, manual smoothed Bayes, normalized probability rows and threshold equality for reversed class order. Browser checks train both actual local models, compare the hand result, change the validation threshold without changing scores, swap models, export results, refit from cached assets offline and complete Python repair and transfer. Chromium captures the probe predictions and the validation table.
+
+## M11 AI Confidence Laboratory
+`python3 confidence_reference.py --test` verifies six plain CPython teaching recordings. Node checks split IDs, binary inputs, Brier and log loss, zero and one predictions, empty data, and reliability boundary counts. Browser checks illustrate overestimation and underestimation, fit both calibrators in the cached local runtime, enforce a separate final reveal, switch reliability methods, export the comparison, and repair and transfer Brier calculations in Python. Chromium captures the final results and reliability diagram.

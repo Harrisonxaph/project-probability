@@ -1042,3 +1042,54 @@ dialog:has(#neural-distribution) article,
 dialog:has(#sigmoid-form) article {
   white-space: normal;
 }
+#tracking-lesson {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+}
+.tracking-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+  align-items: end;
+}
+.tracking-map-scroll {
+  overflow-x: auto;
+  margin: 8px 0;
+}
+.tracking-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--tracking-width), minmax(44px, 1fr));
+  gap: 2px;
+}
+.tracking-grid button {
+  min-width: 44px;
+  padding: 3px 1px;
+  min-height: 48px;
+  font-size: 13px;
+  background: color-mix(in srgb, #14677c var(--tracking-mass), #232543);
+}
+.tracking-grid button small {
+  display: block;
+  margin-top: 3px;
+  font: 9px system-ui;
+  color: #e8faff;
+  letter-spacing: 0;
+}
+#tracking-mass,
+#tracking-cell {
+  color: var(--cyan);
+}
+#tracking-python-state {
+  white-space: pre-line;
+}
+#tracking-error:empty {
+  display: none;
+}
+dialog:has(#tracking-reading) article,
+dialog:has(#tracking-lesson) article {
+  white-space: normal;
+}
+.tracking-grid button[aria-pressed="true"] {
+  border-color: var(--cyan);
+}

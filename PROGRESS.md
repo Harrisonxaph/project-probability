@@ -63,3 +63,8 @@ Next milestone is M12, Neural Network Probabilities.
 Seven short lessons teach tensors, sigmoid, stable softmax, cross-entropy, temperature and next-token sampling. The inspector replays genuine CPU PyTorch and CPython results. The offline browser lab accepts authored logits, shows the loss and probability steps, runs reproducible batches, and supports replay and export. Optional local Python practice repairs overflow and transfers the stable calculation to a new pair of actions. Lesson progress persists locally.
 
 Next milestone is M13, Tracking Under Uncertainty.
+
+## M13 Tracking Under Uncertainty
+Six lessons introduce coordinates, noisy motion, likelihood weighting, normalization, systematic resampling and probability maps. Learners can follow an exact grid and a particle approximation on a rail, then extend the model to two dimensions. The lab separates a particle-support failure from a report that is impossible under the grid model. Seeded readings can be replayed by phase, undone and exported. The Python workshop checks weighting and guarded normalization.
+
+Next milestone is M14, Spacecraft Search and Rescue.

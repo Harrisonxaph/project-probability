@@ -1,0 +1,621 @@
+{
+  "version": "3.12.14",
+  "recordings": [
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "positions": [
+            "list",
+            "[2, 3, 4]"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "positions": [
+            "list",
+            "[2, 3, 4]"
+          ],
+          "prior": [
+            "list",
+            "[0.25, 0.5, 0.25]"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "positions": [
+            "list",
+            "[2, 3, 4]"
+          ],
+          "prior": [
+            "list",
+            "[0.25, 0.5, 0.25]"
+          ]
+        },
+        "3 0.5\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "start": [
+            "int",
+            "3"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "start": [
+            "int",
+            "3"
+          ],
+          "move": [
+            "int",
+            "1"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "start": [
+            "int",
+            "3"
+          ],
+          "move": [
+            "int",
+            "1"
+          ],
+          "centre": [
+            "int",
+            "4"
+          ]
+        },
+        ""
+      ],
+      [
+        5,
+        {
+          "start": [
+            "int",
+            "3"
+          ],
+          "move": [
+            "int",
+            "1"
+          ],
+          "centre": [
+            "int",
+            "4"
+          ],
+          "proposals": [
+            "list",
+            "[3, 4, 5]"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "start": [
+            "int",
+            "3"
+          ],
+          "move": [
+            "int",
+            "1"
+          ],
+          "centre": [
+            "int",
+            "4"
+          ],
+          "proposals": [
+            "list",
+            "[3, 4, 5]"
+          ]
+        },
+        "[3, 4, 5]\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "predicted": [
+            "float",
+            "0.5"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "predicted": [
+            "float",
+            "0.5"
+          ],
+          "likelihood": [
+            "float",
+            "0.75"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "predicted": [
+            "float",
+            "0.5"
+          ],
+          "likelihood": [
+            "float",
+            "0.75"
+          ],
+          "weighted": [
+            "float",
+            "0.375"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "predicted": [
+            "float",
+            "0.5"
+          ],
+          "likelihood": [
+            "float",
+            "0.75"
+          ],
+          "weighted": [
+            "float",
+            "0.375"
+          ]
+        },
+        "0.375\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "weights": [
+            "list",
+            "[0.125, 0.375]"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "weights": [
+            "list",
+            "[0.125, 0.375]"
+          ],
+          "total": [
+            "float",
+            "0.5"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "weights": [
+            "list",
+            "[0.125, 0.375]"
+          ],
+          "total": [
+            "float",
+            "0.5"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "weights": [
+            "list",
+            "[0.125, 0.375]"
+          ],
+          "total": [
+            "float",
+            "0.5"
+          ],
+          "weight": [
+            "float",
+            "0.125"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "weights": [
+            "list",
+            "[0.125, 0.375]"
+          ],
+          "total": [
+            "float",
+            "0.5"
+          ],
+          "weight": [
+            "float",
+            "0.375"
+          ]
+        },
+        ""
+      ],
+      [
+        5,
+        {
+          "weights": [
+            "list",
+            "[0.125, 0.375]"
+          ],
+          "total": [
+            "float",
+            "0.5"
+          ],
+          "posterior": [
+            "list",
+            "[0.25, 0.75]"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "weights": [
+            "list",
+            "[0.125, 0.375]"
+          ],
+          "total": [
+            "float",
+            "0.5"
+          ],
+          "posterior": [
+            "list",
+            "[0.25, 0.75]"
+          ]
+        },
+        "[0.25, 0.75]\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "first_weight": [
+            "float",
+            "0.25"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "first_weight": [
+            "float",
+            "0.25"
+          ],
+          "offset": [
+            "float",
+            "0.1"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "first_weight": [
+            "float",
+            "0.25"
+          ],
+          "offset": [
+            "float",
+            "0.1"
+          ],
+          "i": [
+            "int",
+            "0"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "first_weight": [
+            "float",
+            "0.25"
+          ],
+          "offset": [
+            "float",
+            "0.1"
+          ],
+          "i": [
+            "int",
+            "1"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "first_weight": [
+            "float",
+            "0.25"
+          ],
+          "offset": [
+            "float",
+            "0.1"
+          ],
+          "i": [
+            "int",
+            "2"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "first_weight": [
+            "float",
+            "0.25"
+          ],
+          "offset": [
+            "float",
+            "0.1"
+          ],
+          "i": [
+            "int",
+            "3"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "first_weight": [
+            "float",
+            "0.25"
+          ],
+          "offset": [
+            "float",
+            "0.1"
+          ],
+          "draws": [
+            "list",
+            "[0.1, 0.35, 0.6, 0.85]"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "first_weight": [
+            "float",
+            "0.25"
+          ],
+          "offset": [
+            "float",
+            "0.1"
+          ],
+          "draws": [
+            "list",
+            "[0.1, 0.35, 0.6, 0.85]"
+          ],
+          "draw": [
+            "float",
+            "0.1"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "first_weight": [
+            "float",
+            "0.25"
+          ],
+          "offset": [
+            "float",
+            "0.1"
+          ],
+          "draws": [
+            "list",
+            "[0.1, 0.35, 0.6, 0.85]"
+          ],
+          "draw": [
+            "float",
+            "0.35"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "first_weight": [
+            "float",
+            "0.25"
+          ],
+          "offset": [
+            "float",
+            "0.1"
+          ],
+          "draws": [
+            "list",
+            "[0.1, 0.35, 0.6, 0.85]"
+          ],
+          "draw": [
+            "float",
+            "0.6"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "first_weight": [
+            "float",
+            "0.25"
+          ],
+          "offset": [
+            "float",
+            "0.1"
+          ],
+          "draws": [
+            "list",
+            "[0.1, 0.35, 0.6, 0.85]"
+          ],
+          "draw": [
+            "float",
+            "0.85"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "first_weight": [
+            "float",
+            "0.25"
+          ],
+          "offset": [
+            "float",
+            "0.1"
+          ],
+          "draws": [
+            "list",
+            "[0.1, 0.35, 0.6, 0.85]"
+          ]
+        },
+        "[True, False, False, False]\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "x_likelihood": [
+            "float",
+            "0.75"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "x_likelihood": [
+            "float",
+            "0.75"
+          ],
+          "y_likelihood": [
+            "float",
+            "0.75"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "x_likelihood": [
+            "float",
+            "0.75"
+          ],
+          "y_likelihood": [
+            "float",
+            "0.75"
+          ],
+          "cell_likelihood": [
+            "float",
+            "0.5625"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "x_likelihood": [
+            "float",
+            "0.75"
+          ],
+          "y_likelihood": [
+            "float",
+            "0.75"
+          ],
+          "cell_likelihood": [
+            "float",
+            "0.5625"
+          ]
+        },
+        "0.5625\n"
+      ]
+    ]
+  ]
+}

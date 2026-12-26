@@ -40,3 +40,6 @@ The Python reference check verifies four plain CPython recordings. Model checks 
 
 ## M12 Neural Network Probabilities
 The default test suite checks the lesson source fingerprints, re-executes the plain Python examples and verifies the stored PyTorch benchmarks with ordinary scalar arithmetic. For full reference reproduction, install CPU PyTorch 2.9.1 into a local Python 3.12 environment and run `python3 neural_reference.py --verify-torch`. The app and default tests do not install PyTorch. Node compares browser functions with the actual stored tensor results, checks logit offsets, temperature, equality, numerical extremes and seeded sampling. Browser checks cover offline replay, target loss, export, repair, transfer and resume. Chromium captures probability and sampling views.
+
+## M13 Tracking Under Uncertainty
+`python3 tracking_reference.py --test` verifies six plain CPython teaching recordings. Model tests compare a rail update with hand-calculated weights, check motion and sensor boundaries, verify normalized map mass and bounded particle coordinates, check repeatability, and exercise both zero-weight cases. Browser tests inspect all phases, switch to a 35-cell map, export history, and complete local Python repair and transfer offline. Chromium captures the rail and the two-dimensional map.

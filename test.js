@@ -1,4 +1,10 @@
 import {
+  startTrack,
+  moveTrack,
+  likelihood,
+  normalize,
+} from "./src/tracking-model.js";
+import {
   crossEntropy,
   neuralDefaults,
   sampleTokens,
@@ -559,6 +565,57 @@ assert.deepEqual(
 );
 assert.throws(() => sampleTokens({ ...neuralDefaults, seed: -1 }));
 assert.throws(() => sampleTokens({ ...neuralDefaults, size: 0 }));
+const totalMass = (values) => values.reduce((sum, value) => sum + value, 0);
+const firstTrack = startTrack();
+const reading = { dx: 1, dy: 0, x: 4, y: 0, accuracy: 0.75 };
+const confirmedTrack = moveTrack(firstTrack, reading);
+assert.deepEqual(
+  confirmedTrack.prediction,
+  [0, 0, 0.0625, 0.25, 0.375, 0.25, 0.0625],
+);
+assert.equal(totalMass(confirmedTrack.weighted), 0.34375);
+assert.equal(confirmedTrack.posterior[4], 9 / 11);
+assert.deepEqual(confirmedTrack, moveTrack(startTrack(), reading));
+assert.deepEqual(
+  moveTrack(startTrack(1, 1), { dx: 0, dy: 0, x: 4, y: 0, accuracy: 1 })
+    .frequencies,
+  [0, 0, 0, 0, 1, 0, 0],
+);
+assert.equal(
+  moveTrack(startTrack(1, 1), { dx: 0, dy: 0, x: 4, y: 0, accuracy: 1 })
+    .recovery,
+  "grid recovery",
+);
+const impossibleTrack = moveTrack(startTrack(), {
+  dx: 0,
+  dy: 0,
+  x: 0,
+  y: 0,
+  accuracy: 1,
+});
+assert.equal(impossibleTrack.posterior, null);
+assert.deepEqual(impossibleTrack.next.exact, impossibleTrack.prediction);
+assert.equal(impossibleTrack.recovery, "impossible reading");
+assert.equal(likelihood(0, 0, 7, 0.75), 0.875);
+assert.equal(likelihood(6, 6, 7, 0.75), 0.875);
+assert.equal(normalize([0, 0]), null);
+assert.throws(() => normalize([0, -1]));
+assert.throws(() => startTrack(3));
+assert.throws(() => moveTrack(firstTrack, { ...reading, x: 7 }));
+let twoD = startTrack(2, 2048, 0xffffffff);
+for (let i = 0; i < 20; i++) {
+  const attempt = moveTrack(twoD, {
+    dx: i % 2 ? 2 : -2,
+    dy: i % 3 ? 2 : -2,
+    x: i % 7,
+    y: i % 5,
+    accuracy: i % 2 ? 0 : 1,
+  });
+  assert(Math.abs(totalMass(attempt.next.exact) - 1) < 1e-12);
+  assert.equal(totalMass(attempt.frequencies), 2048);
+  assert(attempt.next.particles.every((index) => index >= 0 && index < 35));
+  twoD = attempt.next;
+}
 const server = spawn(
   "python3",
   ["-m", "http.server", "8051", "--bind", "127.0.0.1", "-d", "dist"],
@@ -1532,6 +1589,81 @@ try {
       assert.equal(
         await text("article h3"),
         "Apply sigmoid and softmax in PyTorch",
+      );
+      await click("#close");
+      await click("#tracking");
+      await p.selectOption("#tracking-lesson", "3");
+      await button("Step through Python");
+      await p.waitForSelector("#tracking-python-step");
+      await button("Next");
+      assert.match(await text("#tracking-python-state"), /weights \(list\)/);
+      await button("Open the tracking rail");
+      assert.equal(await p.locator(".tracking-grid button").count(), 7);
+      await button("Apply reading");
+      assert.equal(await text("#tracking-phase"), "Prediction");
+      await button("Next phase");
+      assert.match(await text("#tracking-mass"), /34.38%/);
+      await button("Next phase");
+      await click('.tracking-grid button[data-cell="4"]');
+      assert.match(await text("#tracking-cell"), /81.82%/);
+      if (engine === chromium) {
+        await p
+          .locator("#tracking-result")
+          .evaluate((node) => node.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m13-rail.png" });
+      }
+      await button("Undo reading");
+      assert.match(await text("#tracking-mass"), /Step 0/);
+      await p.fill('#tracking-reset input[name="count"]', "1");
+      await button("Reset tracking");
+      await p.fill('#tracking-reading input[name="dx"]', "0");
+      await p.fill('#tracking-reading input[name="accuracy"]', "100");
+      await button("Apply reading");
+      assert.match(await text("#tracking-recovery"), /Redrew particles/);
+      await button("Undo reading");
+      await p.fill('#tracking-reading input[name="x"]', "0");
+      await button("Apply reading");
+      assert.match(await text("#tracking-recovery"), /cannot explain/);
+      await button("Continue to the tracking map");
+      await button("Apply reading");
+      await button("Next phase");
+      await button("Next phase");
+      await button("Next phase");
+      assert.equal(await p.locator(".tracking-grid button").count(), 35);
+      assert.match(await text("#tracking-mass"), /100.00%/);
+      if (engine === chromium) {
+        await p
+          .locator("#tracking-result")
+          .evaluate((node) => node.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m13-map.png" });
+      }
+      await p.getByText("Assumptions and history", { exact: true }).click();
+      const trackedExport = p.waitForEvent("download");
+      await button("Export tracking history");
+      assert.equal(
+        (await trackedExport).suggestedFilename(),
+        "odds-tracking.json",
+      );
+      await button("Back to lesson");
+      await button("Repair a measurement weight");
+      await run(/Check weighting and normalization/);
+      await p.fill(
+        "textarea",
+        "def measurement_weight(predicted, likelihood):\n    return predicted * likelihood",
+      );
+      await run(/Passed five tracking/);
+      await button("Normalize a rover position weight");
+      await p.fill(
+        "textarea",
+        "def cell_probability(weight, total):\n    if total == 0:\n        return None\n    return weight / total",
+      );
+      await run(/Passed five tracking/);
+      await click("#close");
+      await p.reload();
+      await click("#tracking");
+      assert.equal(
+        await text("article h3"),
+        "Normalize or flag missing support",
       );
       assert.deepEqual(errors, []);
       console.log(engine.name(), "passed");

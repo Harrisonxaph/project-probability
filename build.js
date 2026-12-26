@@ -16,14 +16,26 @@ for (const f of [
   "pyodide-lock.json",
 ])
   cpSync("node_modules/pyodide/" + f, "dist/python/" + f);
-const numpy = JSON.parse(readFileSync("node_modules/pyodide/pyodide-lock.json"))
-  .packages.numpy;
-const wheel = readFileSync("vendor/" + numpy.file_name);
-if (createHash("sha256").update(wheel).digest("hex") !== numpy.sha256)
-  throw new Error(
-    "The bundled NumPy wheel does not match the Pyodide lockfile.",
-  );
-writeFileSync("dist/python/" + numpy.file_name, wheel);
+const pythonPackages = JSON.parse(
+  readFileSync("node_modules/pyodide/pyodide-lock.json"),
+).packages;
+for (const name of [
+  "numpy",
+  "scikit-learn",
+  "scipy",
+  "openblas",
+  "joblib",
+  "threadpoolctl",
+]) {
+  const { file_name, sha256 } = pythonPackages[name];
+  const asset = readFileSync("vendor/" + file_name);
+  if (createHash("sha256").update(asset).digest("hex") !== sha256)
+    throw new Error(
+      `The bundled ${name} asset does not match the Pyodide lockfile.`,
+    );
+  writeFileSync("dist/python/" + file_name, asset);
+}
+cpSync("vendor/LICENSE-OpenBLAS.txt", "dist/python/LICENSE-OpenBLAS.txt");
 const files = readdirSync("dist").filter(
   (f) => !["python", "sw.js"].includes(f),
 );

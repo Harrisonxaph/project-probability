@@ -116,10 +116,49 @@ def check_network(tree):
             return [outputs[0],False,f"For parent {parent}, signal {signal} and prior {prior}, print {expected}. Choose the parent row first.",[]]
     return [outputs[0],True,'',[]]
 
+def check_classifier(tree):
+    allowed=(ast.Module,ast.Assign,ast.Name,ast.Load,ast.Store,ast.Constant,ast.Subscript,
+             ast.Expr,ast.Call,ast.Attribute,ast.Compare,ast.GtE,ast.Gt,ast.Eq,ast.IfExp)
+    for node in ast.walk(tree):
+        if not isinstance(node,allowed):
+            raise ValueError("Use simple assignments, a class lookup, a comparison and print.")
+        if isinstance(node,ast.Name) and (node.id.startswith('_') or isinstance(node.ctx,ast.Store)
+            and node.id in ('print','classes','probabilities','threshold')):
+            raise ValueError("Keep the supplied inputs unchanged.")
+        if isinstance(node,ast.Constant) and (type(node.value) not in (int,float,bool,str) or
+            isinstance(node.value,str) and len(node.value)>20):
+            raise ValueError("Use the supplied values and short label strings.")
+        if isinstance(node,ast.Attribute) and not (isinstance(node.value,ast.Name) and node.attr=='index'):
+            raise ValueError("Use index to look up a class label.")
+        if isinstance(node,ast.Call) and not (len(node.args)==1 and (
+            isinstance(node.func,ast.Attribute) or isinstance(node.func,ast.Name) and node.func.id=='print')):
+            raise ValueError("Use index or a single-argument print.")
+        if isinstance(node,ast.Assign) and any(not isinstance(target,ast.Name) for target in node.targets):
+            raise ValueError("Assign the result to a variable name.")
+    if len(tree.body)>10:
+        raise ValueError("Keep the lookup and decision short.")
+    positive,negative=('Fault','Healthy') if task==21 else ('Late','On time')
+    cases=[([positive,negative],[0.8,0.2],0.5),([negative,positive],[0.8,0.2],0.5),
+           ([negative,positive],[0.25,0.75],0.75),([positive,negative],[0.25,0.75],0.3)]
+    outputs=[]
+    for labels,scores,cutoff in cases:
+        state={'__builtins__':{'print':print},'classes':labels[:],'probabilities':scores[:],'threshold':cutoff}
+        expected=scores[labels.index(positive)]>=cutoff
+        output=io.StringIO()
+        with contextlib.redirect_stdout(output):
+            exec(compile(tree,'workshop','exec'),state)
+        printed=output.getvalue()
+        outputs.append(printed)
+        if printed!=str(expected)+chr(10):
+            return [outputs[0],False,f"For classes {labels}, scores {scores} and threshold {cutoff}, print {expected}. Find {positive} by name.",[]]
+    return [outputs[0],True,'',[]]
+
 def evaluate():
     if len(source)>800:
         raise ValueError("Keep the example under 800 characters.")
     tree=ast.parse(source)
+    if task in (21,22):
+        return check_classifier(tree)
     if task in (19,20):
         return check_network(tree)
     if task in (13,14,17,18):

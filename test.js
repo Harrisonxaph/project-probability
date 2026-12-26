@@ -1,4 +1,13 @@
 import {
+  parseValues,
+  describe,
+  histogram,
+  uniform,
+  binomial,
+  normalArea,
+  normalDensity,
+} from "./src/distribution-model.js";
+import {
   compareCoin,
   displayShare,
   fraction,
@@ -73,6 +82,49 @@ assert.equal(seed42[5].heads, 50171);
 assert.deepEqual(compareCoin(42, 100), seed42.slice(0, 3));
 assert.throws(() => compareCoin(-1, 100));
 assert.throws(() => compareCoin(42, 100001));
+const measurements = describe([1, 1, 2, 4]);
+assert.equal(measurements.mean, 2);
+assert.equal(measurements.median, 1.5);
+assert.equal(measurements.populationVariance, 1.5);
+assert.equal(measurements.sampleVariance, 2);
+assert.deepEqual(describe([2, 3, 2, 3]).modes, [2, 3]);
+assert.deepEqual(describe([3, 1]).modes, [1, 3]);
+assert.equal(describe([3]).sampleVariance, null);
+assert.equal(describe([]), null);
+assert.deepEqual(parseValues("  "), []);
+assert.deepEqual(parseValues("-3, 0  3"), [-3, 0, 3]);
+for (const text of ["1,,2", "1.5", "1000", "Infinity"])
+  assert.throws(() => parseValues(text));
+assert.deepEqual(histogram([-2, 0, 1, 4], 2), [
+  { low: -2, high: 0, count: 1 },
+  { low: 0, high: 2, count: 2 },
+  { low: 2, high: 4, count: 0 },
+  { low: 4, high: 6, count: 1 },
+]);
+assert.deepEqual(histogram([], 2), []);
+assert.deepEqual(
+  binomial(2, 0.5).map(({ mass }) => mass),
+  [0.25, 0.5, 0.25],
+);
+assert.deepEqual(
+  binomial(2, 0).map(({ mass }) => mass),
+  [1, 0, 0],
+);
+assert.deepEqual(
+  binomial(2, 1).map(({ mass }) => mass),
+  [0, 0, 1],
+);
+assert.throws(() => binomial(2, NaN));
+assert.throws(() => uniform(1));
+assert.throws(() => normalDensity(0, 0, 0));
+for (const points of [
+  uniform(7),
+  ...[0.01, 0.2, 0.5, 0.99].map((p) => binomial(20, p)),
+])
+  assert(Math.abs(points.reduce((sum, { mass }) => sum + mass, 0) - 1) < 1e-12);
+assert(Math.abs(normalArea(-1, 1) - 0.6826894921370859) < 1e-10);
+assert(Math.abs(normalArea(-8, 8) - 1) < 1e-12);
+assert.equal(normalArea(1, 1), 0);
 const server = spawn(
   "python3",
   ["-m", "http.server", "8051", "--bind", "127.0.0.1", "-d", "dist"],
@@ -298,6 +350,86 @@ try {
       await button("Route completion");
       await p.fill("textarea", "rate = completed / attempted\nprint(rate)");
       await run(/Passed four/);
+      await click("#close");
+      await click("#distribution");
+      await p.selectOption("#distribution-lesson", "2");
+      await button("Step through Python");
+      await p.waitForSelector(".distribution-step");
+      assert.match(
+        await text(".distribution-step"),
+        /Store the four observations/,
+      );
+      await button("Next");
+      assert.match(await text(".distribution-variables"), /times \(list\)/);
+      assert.doesNotMatch(
+        await text(".distribution-variables"),
+        /__builtins__/,
+      );
+      await button("Previous");
+      await button("Back to lesson");
+      await button("Explore measurements");
+      assert.match(await text(".distribution-metrics"), /Median\s+1.5 s/);
+      assert.match(await text(".distribution-metrics"), /Variance\s+1.5 s²/);
+      await p.selectOption('select[name="convention"]', "sample");
+      assert.match(await text(".distribution-metrics"), /Variance\s+2 s²/);
+      await p.fill("#distribution-data input", "1,1,2,2");
+      await button("Update measurements");
+      assert.match(await text(".distribution-metrics"), /Modes\s+1, 2 s/);
+      await p.fill("#distribution-data input", "2");
+      await button("Update measurements");
+      assert.match(
+        await text("#distribution-results"),
+        /Sample spread needs at least two/,
+      );
+      await p.fill("#distribution-data input", "");
+      await button("Update measurements");
+      assert.match(await text("#distribution-results"), /No measurements/);
+      await p.fill("#distribution-data input", "1,,2");
+      await button("Update measurements");
+      assert.match(await text("#distribution-error"), /whole numbers/);
+      await p.fill("#distribution-data input", "1,1,2,4");
+      await button("Update measurements");
+      if (engine === chromium) {
+        await p.locator("dialog").evaluate((dialog) => {
+          dialog.scrollTop = 0;
+        });
+        await p.screenshot({ path: "docs/m4-measurements.png" });
+      }
+      await button("Explore shapes");
+      assert.match(await text("#shape-results"), /Probability mass by face/);
+      await p.selectOption("#distribution-shape", { label: "Binomial" });
+      assert.match(await text("#shape-results"), /50.00%/);
+      await p.selectOption("#distribution-shape", { label: "Normal" });
+      assert.match(await text("#shape-results"), /68.27%/);
+      await p.locator("#shape-controls input").last().focus();
+      await p.keyboard.press("Home");
+      assert.match(await text("#shape-results"), /0.00%/);
+      await p.keyboard.press("ArrowRight");
+      assert.match(await text("#shape-results"), /19.74%/);
+      if (engine === chromium) {
+        await p.locator("dialog").evaluate((dialog) => {
+          dialog.scrollTop = 0;
+        });
+        await p.screenshot({ path: "docs/m4-normal.png" });
+      }
+      await button("Back to lesson");
+      await button("Python tally practice");
+      await run(/print the frequency table/);
+      await p.fill(
+        "textarea",
+        "counts = {}\nfor time in times:\n    counts[time] = counts.get(time, 0) + 1\nprint(counts)",
+      );
+      await run(/Passed four frequency/);
+      await button("Tally football scores");
+      await p.fill(
+        "textarea",
+        "table = {}\nfor score in goals:\n    table[score] = table.get(score, 0) + 1\nprint(table)",
+      );
+      await run(/Passed four frequency/);
+      await click("#close");
+      await p.reload();
+      await click("#distribution");
+      assert.equal(await text("article h3"), "Frequency tables");
       assert.deepEqual(errors, []);
       console.log(engine.name(), "passed");
     } finally {

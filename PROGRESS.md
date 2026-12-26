@@ -18,3 +18,8 @@ Next milestone is M3, Probability Calculator.
 The Mathematics Workshop opens from the current Arcade experiment. Learners can edit both counts, enter a decimal or percentage, or adjust the visual share. Exact integer counts remain authoritative while display text rounds to eight decimal places. The visual control uses at most 1,000 steps. A background worker compares expected and observed shares for the same growing, seeded fair-coin simulation. The workshop records a calculation, a Python repair and a robot-route transfer exercise. Mobile verification covers browser emulation.
 
 Next milestone is M4, Distribution Laboratory.
+
+## M4 Distribution Laboratory
+Twelve short lessons introduce Python collections, frequency tables, histograms, descriptive statistics and distribution shapes. Editable measurements support empty data, ties and population and sample spread. Uniform and binomial use discrete mass. Normal shows continuous density and computed interval area. Learners can inspect an actual CPython recording for every lesson and run frequency repair and transfer code locally. The last lesson resumes from version 1 progress. Measurement edits are session data, and normal area is numeric. Mobile checks use browser emulation.
+
+Next milestone is M5, Conditional Probability.

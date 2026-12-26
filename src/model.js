@@ -11,6 +11,17 @@ export const topics = [
   "Loops and counters",
   "Division",
   "Observed proportions",
+  "Dictionaries",
+  "Frequency tables",
+  "Histograms",
+  "Mean",
+  "Median",
+  "Mode",
+  "Variance",
+  "Standard deviation",
+  "Uniform distribution",
+  "Binomial distribution",
+  "Normal distribution",
 ];
 export const levels = {
   Viewed: 1,
@@ -36,6 +47,10 @@ export function restore(raw) {
       (!Number.isInteger(p.repeatLesson) ||
         p.repeatLesson < 0 ||
         p.repeatLesson > 2)) ||
+    (p.distributionLesson !== undefined &&
+      (!Number.isInteger(p.distributionLesson) ||
+        p.distributionLesson < 0 ||
+        p.distributionLesson > 11)) ||
     !Array.isArray(p.events) ||
     !p.events.every(
       (e) =>

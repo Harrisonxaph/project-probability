@@ -17,8 +17,9 @@ def evaluate():
         raise ValueError("Keep the example under 800 characters.")
     tree=ast.parse(source)
     extra=(ast.For,ast.If,ast.Compare,ast.Eq,ast.AugAssign,ast.Add)
+    dictionary_nodes=(ast.Dict,ast.Subscript)
     for node in ast.walk(tree):
-        if not isinstance(node,(ast.Module,ast.Import,ast.alias,ast.Name,ast.Load,ast.Store,ast.Assign,ast.Call,ast.Expr,ast.List,ast.BinOp,ast.Div,ast.Constant,ast.Attribute)+(extra if task>=3 else ())):
+        if not isinstance(node,(ast.Module,ast.Import,ast.alias,ast.Name,ast.Load,ast.Store,ast.Assign,ast.Call,ast.Expr,ast.List,ast.BinOp,ast.Div,ast.Constant,ast.Attribute)+(extra if task>=3 else ())+(dictionary_nodes if task>=9 else ())):
             raise ValueError("Use simple assignments, lists, imports and calls in this workshop.")
         if isinstance(node,ast.AugAssign) and not (
             isinstance(node.target,ast.Name) and isinstance(node.value,ast.Constant)
@@ -26,7 +27,7 @@ def evaluate():
         ):
             raise ValueError("Use a named counter followed by += 1.")
         if isinstance(node,ast.For):
-            valid_list = isinstance(node.iter,ast.Name) and node.iter.id in ('flips','readings')
+            valid_list = isinstance(node.iter,ast.Name) and node.iter.id in (('times','goals') if task>=9 else ('flips','readings'))
             valid_range = (isinstance(node.iter,ast.Call) and isinstance(node.iter.func,ast.Name)
                 and node.iter.func.id=='range' and len(node.iter.args)==1
                 and isinstance(node.iter.args[0],ast.Constant)
@@ -38,12 +39,14 @@ def evaluate():
             raise ValueError("Use literal values inside your list here.")
         if isinstance(node,ast.alias) and (node.name!='random' or node.asname):
             raise ValueError("Only import random here.")
-        if isinstance(node,ast.Name) and (node.id.startswith('_') or isinstance(node.ctx,ast.Store) and (node.id in ('print','random','range','flips','readings') or task>=7 and node.id in ('matches','total','completed','attempted'))):
+        if isinstance(node,ast.Name) and (node.id.startswith('_') or isinstance(node.ctx,ast.Store) and (node.id in ('print','random','range','flips','readings','times','goals') or task>=7 and node.id in ('matches','total','completed','attempted'))):
             raise ValueError("Choose a plain variable name such as result.")
-        if isinstance(node,ast.Assign) and any(not isinstance(t,ast.Name) for t in node.targets):
+        if isinstance(node,ast.Assign) and any(not isinstance(t,(ast.Name,ast.Subscript) if task>=9 else ast.Name) for t in node.targets):
             raise ValueError("Assign to a variable name.")
         if task!=3 and isinstance(node,ast.Attribute) and node.attr=="seed":
             raise ValueError("Leave the seed to the checker so it can test different draws.")
+        if task>=9 and isinstance(node,ast.Attribute) and node.attr=='get' and isinstance(node.value,ast.Name):
+            continue
         if isinstance(node,ast.Attribute) and (not isinstance(node.value,ast.Name) or node.value.id!='random' or node.attr not in ('seed','choice','randint')):
             raise ValueError("Try random.choice, random.randint or random.seed.")
         if isinstance(node,ast.Call) and not (isinstance(node.func,ast.Attribute) or isinstance(node.func,ast.Name) and node.func.id in ('print','range')):
@@ -56,9 +59,10 @@ def evaluate():
     target, other = ('WARN','OK') if task==6 else ('Heads','Tails')
     cases = [[other,target,target],[],[other]*3,[target]*4,[target,other]]
     ratio_cases = [(1,2),(2,3),(0,4),(5,5)]
-    if 4<=task<=6 and not any(isinstance(n,ast.For) for n in tree.body):
+    frequency_cases = [[1,1,2,4],[],[3,3,3],[0,3,1,0,3,0]]
+    if (4<=task<=6 or task>=9) and not any(isinstance(n,ast.For) for n in tree.body):
         raise ValueError("Use a for loop to visit each entry.")
-    for seed in range(len(ratio_cases) if task>=7 else len(cases) if task>=4 else 12):
+    for seed in range(len(frequency_cases) if task>=9 else len(ratio_cases) if task>=7 else len(cases) if task>=4 else 12):
         rng=random.Random(seed)
         calls=[]
         def choose(values):
@@ -72,7 +76,10 @@ def evaluate():
                 raise ValueError("Use a whole number from 0 to 20 for range.")
             return range(n)
         state={'__builtins__':{'print':print,'range':small_range,'__import__':lambda *args:module}}
-        if task>=7:
+        if task>=9:
+            observations=frequency_cases[seed]
+            state['times' if task==9 else 'goals']=list(observations)
+        elif task>=7:
             numerator, denominator = ratio_cases[seed]
             names = ('completed','attempted') if task==8 else ('matches','total')
             state.update(zip(names,(numerator,denominator)))
@@ -88,6 +95,17 @@ def evaluate():
             first=output.getvalue()
         if task==3:
             break
+        if task>=9:
+            expected={value: observations.count(value) for value in observations}
+            try:
+                answer=ast.literal_eval(output.getvalue().strip())
+                correct=type(answer) is dict and answer==expected and all(
+                    type(key) is int and type(count) is int for key,count in answer.items())
+            except (ValueError,SyntaxError):
+                correct=False
+            if not correct:
+                return [first,False,f"For {observations}, print the frequency table {expected} once.",frames]
+            continue
         if task>=7:
             lines=output.getvalue().splitlines()
             try:

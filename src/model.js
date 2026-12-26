@@ -75,6 +75,13 @@ export const topics = [
   "Sampling temperature",
   "Next-token sampling",
   "Neural probability implementation",
+  "Tracking coordinates",
+  "Motion prediction",
+  "Measurement weighting",
+  "Tracking normalization",
+  "Particle resampling",
+  "Spatial probability maps",
+  "Tracking implementation",
 ];
 export const levels = {
   Viewed: 1,
@@ -136,6 +143,10 @@ export function restore(raw) {
       (!Number.isInteger(p.neuralLesson) ||
         p.neuralLesson < 0 ||
         p.neuralLesson > 6)) ||
+    (p.trackingLesson !== undefined &&
+      (!Number.isInteger(p.trackingLesson) ||
+        p.trackingLesson < 0 ||
+        p.trackingLesson > 5)) ||
     !Array.isArray(p.events) ||
     !p.events.every(
       (e) =>

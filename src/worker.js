@@ -18,8 +18,11 @@ def check_function(tree):
         14: ('expected_time',['blocked_chance','clear','blocked']),
         17: ('posterior',['prior','sensitivity','false_positive']),
         18: ('obstacle_posterior',['prior','signal_if_blocked','signal_if_clear']),
+        27: ('measurement_weight',['predicted','likelihood']),
+        28: ('cell_probability',['weight','total']),
     }[task]
-    bayes=task>=17
+    bayes=task in (17,18)
+    tracking=task in (27,28)
     hint=f"Define {name}({', '.join(parameters)}) and return the calculated number."
     if len(tree.body)!=1 or not isinstance(tree.body[0],ast.FunctionDef):
         raise ValueError(hint)
@@ -34,14 +37,14 @@ def check_function(tree):
     allowed=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Assign,ast.Name,
              ast.Load,ast.Store,ast.BinOp,ast.Add,ast.Sub,ast.Mult,ast.Div,ast.Constant,
              ast.Return,ast.Call,ast.Expr)
-    if bayes:
+    if bayes or tracking:
         allowed+=(ast.If,ast.Compare,ast.Eq)
     for node in ast.walk(tree):
         if not isinstance(node,allowed) or isinstance(node,ast.FunctionDef) and node is not function:
             raise ValueError("Use a short function with numeric assignments and return.")
         if isinstance(node,ast.Name) and node.id.startswith('_'):
             raise ValueError("Use a plain variable name.")
-        if bayes and isinstance(node,ast.Constant) and node.value is None:
+        if (bayes or tracking) and isinstance(node,ast.Constant) and node.value is None:
             continue
         if isinstance(node,ast.Constant) and (type(node.value) not in (int,float) or abs(node.value)>10000):
             raise ValueError("Use small numeric values.")
@@ -54,13 +57,17 @@ def check_function(tree):
     first_result=''
     cases=[(0.01,0.95,0.05),(0.5,0.4,0.6),(0,1,0),(1,0.4,1),(0.5,0,0)] if bayes else [
         (0.25,2,10),(0,7,13),(1,4,15),(0.6,9,3),(0.1,0,5)]
+    if tracking:
+        cases=[(0.5,0.75,0),(0,0,0),(0.125,0.5,0),(0.8,1,0),(0.25,0.25,0)]
     for index,(p,second,third) in enumerate(cases):
         with contextlib.redirect_stdout(io.StringIO()) as output:
             try:
-                result=state[name](p,second,third)
+                result=state[name](p,second) if tracking else state[name](p,second,third)
             except ZeroDivisionError:
                 return [first_result,False,"Check the evidence denominator before dividing. Return None if it is zero.",[]]
-        if bayes:
+        if tracking:
+            expected=p*second if task==27 else (p/second if second else None)
+        elif bayes:
             weight=p*second
             evidence=weight+(1-p)*third
             expected=weight/evidence if evidence else None
@@ -73,6 +80,8 @@ def check_function(tree):
         if not correct:
             message=(f"For inputs {p}, {second} and {third}, return {expected}. Normalize using both evidence branches."
                 if bayes else f"For chance {p}, clear cost {second} and other cost {third}, return {expected}. A print statement sends text to the screen.")
+            if tracking:
+                message=f"For inputs {p} and {second}, return {expected}. Check weighting and normalization."
             return [first_result,False,message,[]]
         if output.getvalue():
             return [first_result,False,"Return the number without printing inside the function.",[]]
@@ -255,7 +264,7 @@ def evaluate():
         return check_classifier(tree)
     if task in (19,20):
         return check_network(tree)
-    if task in (13,14,17,18):
+    if task in (13,14,17,18,27,28):
         return check_function(tree)
     extra=(ast.For,ast.If,ast.Compare,ast.Eq,ast.AugAssign,ast.Add)
     boolean_nodes=(ast.BoolOp,ast.And,ast.Or,ast.UnaryOp,ast.Not)

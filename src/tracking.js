@@ -219,7 +219,9 @@ export function trackingLab({
         ? "Starting position belief"
         : phase === 2 && !latest.posterior
           ? "Prediction retained · no posterior"
-          : phaseLabels[phase];
+          : phase === 3 && !latest.posterior
+            ? "Predicted particles · resampling skipped"
+            : phaseLabels[phase];
       const total = values.reduce((sum, value) => sum + value, 0);
       result.innerHTML = `<h3 id="tracking-phase">${title}</h3><p id="tracking-mass">Step ${state.step} · ${latest && phase === 1 ? "Evidence mass" : "Map mass"} ${pct(total)}</p>
         ${latest?.recovery === "grid recovery" ? "<p id='tracking-recovery'>All particle weights were zero. Redrew particles from the exact posterior.</p>" : latest?.recovery ? "<p id='tracking-recovery'>The model cannot explain this reading. Kept the prediction and skipped measurement resampling.</p>" : ""}

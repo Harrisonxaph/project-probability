@@ -60,6 +60,13 @@ export const topics = [
   "Classifier probability rows",
   "Classification thresholds",
   "Classifier implementation",
+  "Confidence calibration",
+  "Reliability diagrams",
+  "Brier score",
+  "Log loss",
+  "Calibration methods",
+  "Final calibration evaluation",
+  "Calibration implementation",
 ];
 export const levels = {
   Viewed: 1,
@@ -113,6 +120,10 @@ export function restore(raw) {
       (!Number.isInteger(p.classificationLesson) ||
         p.classificationLesson < 0 ||
         p.classificationLesson > 5)) ||
+    (p.confidenceLesson !== undefined &&
+      (!Number.isInteger(p.confidenceLesson) ||
+        p.confidenceLesson < 0 ||
+        p.confidenceLesson > 5)) ||
     !Array.isArray(p.events) ||
     !p.events.every(
       (e) =>

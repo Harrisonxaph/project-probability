@@ -153,10 +153,56 @@ def check_classifier(tree):
             return [outputs[0],False,f"For classes {labels}, scores {scores} and threshold {cutoff}, print {expected}. Find {positive} by name.",[]]
     return [outputs[0],True,'',[]]
 
+def check_brier(tree):
+    name,parameters=('squared_error',['p','y']) if task==23 else (
+        'two_trial_brier',['p_first','y_first','p_second','y_second'])
+    hint=f"Define {name}({', '.join(parameters)}) and return the squared-error result."
+    if len(tree.body)!=1 or not isinstance(tree.body[0],ast.FunctionDef):
+        raise ValueError(hint)
+    function=tree.body[0]
+    arguments=function.args
+    if (function.name!=name or [arg.arg for arg in arguments.args]!=parameters or arguments.defaults
+        or arguments.posonlyargs or arguments.kwonlyargs or arguments.vararg or arguments.kwarg
+        or function.decorator_list or function.returns or any(arg.annotation for arg in arguments.args)
+        or len(function.body)>8):
+        raise ValueError(hint)
+    allowed=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Assign,ast.Name,
+             ast.Load,ast.Store,ast.BinOp,ast.Add,ast.Sub,ast.Mult,ast.Div,ast.Pow,ast.Constant,ast.Return)
+    for node in ast.walk(tree):
+        if not isinstance(node,allowed) or isinstance(node,ast.FunctionDef) and node is not function:
+            raise ValueError("Use simple arithmetic and return in the function.")
+        if isinstance(node,ast.Name) and node.id.startswith('_'):
+            raise ValueError("Use ordinary variable names.")
+        if isinstance(node,ast.Constant) and (type(node.value) not in (int,float) or abs(node.value)>100):
+            raise ValueError("Use small numeric values.")
+        if isinstance(node,ast.BinOp) and isinstance(node.op,ast.Pow) and not (
+            isinstance(node.right,ast.Constant) and node.right.value==2
+        ):
+            raise ValueError("Use ** 2 to square an error.")
+        if isinstance(node,ast.Assign) and any(not isinstance(target,ast.Name) for target in node.targets):
+            raise ValueError("Store intermediate values under ordinary names.")
+    state={'__builtins__':{}}
+    exec(compile(tree,'workshop','exec'),state)
+    samples=[(0.75,1,0.25,0),(0,0,1,1),(0,1,1,0),(0.5,1,0.9,0),(1,0,0.1,0)]
+    first=''
+    for i,values in enumerate(samples):
+        args=values[:2] if task==23 else values
+        expected=(values[0]-values[1])**2
+        if task==24:
+            expected=(expected+(values[2]-values[3])**2)/2
+        actual=state[name](*args)
+        if i==0:
+            first=repr(actual)
+        if type(actual) not in (int,float) or not math.isclose(actual,expected,rel_tol=1e-12,abs_tol=1e-12):
+            return [first,False,f"For {args}, return {expected}. Square the probability difference before averaging.",[]]
+    return [first,True,'',[]]
+
 def evaluate():
     if len(source)>800:
         raise ValueError("Keep the example under 800 characters.")
     tree=ast.parse(source)
+    if task in (23,24):
+        return check_brier(tree)
     if task in (21,22):
         return check_classifier(tree)
     if task in (19,20):

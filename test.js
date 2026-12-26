@@ -1,4 +1,10 @@
 import {
+  confidenceData,
+  confidenceMetrics,
+  reliability,
+  verifyConfidenceSplits,
+} from "./src/confidence-model.js";
+import {
   assess,
   manualPrediction,
   training,
@@ -453,6 +459,48 @@ for (const [i, row] of [
   assert.equal(assess(order, [row], [validation[0]], 0.75).counts.tp, 1);
   assert.equal(assess(order, [row], [validation[0]], 0.76).counts.fn, 1);
 }
+verifyConfidenceSplits(confidenceData);
+assert.throws(
+  () =>
+    verifyConfidenceSplits({
+      ...confidenceData,
+      final: [confidenceData.training[0]],
+    }),
+  /unique ID/,
+);
+assert.throws(
+  () => verifyConfidenceSplits({ ...confidenceData, calibration: [] }),
+  /own records/,
+);
+assert.equal(confidenceMetrics([0.75, 0.25], [1, 0]).brier, 0.0625);
+assert(Math.abs(confidenceMetrics([0.8], [0]).logLoss + Math.log(0.2)) < 1e-12);
+assert.deepEqual(confidenceMetrics([0, 1], [0, 1]), {
+  brier: 0,
+  logLoss: 0,
+  impossible: 0,
+  size: 2,
+});
+assert.deepEqual(confidenceMetrics([0, 1], [1, 0]), {
+  brier: 1,
+  logLoss: Infinity,
+  impossible: 2,
+  size: 2,
+});
+assert.throws(() => confidenceMetrics([1.1], [1]));
+assert.throws(() => confidenceMetrics([NaN], [1]));
+assert.throws(() => confidenceMetrics([0.1], [0, 1]));
+assert.throws(() => confidenceMetrics([], []));
+assert.throws(() => reliability([0.2], [1], 0));
+const bins = reliability([0, 0.2, 0.4, 0.6, 0.8, 1], [0, 1, 1, 0, 1, 0]);
+assert.deepEqual(
+  bins.map((bin) => bin.count),
+  [1, 1, 1, 1, 2],
+);
+assert.deepEqual(
+  bins.map((bin) => bin.rate),
+  [0, 1, 1, 0, 0.5],
+);
+assert.equal(reliability([0.8], [1])[0].mean, null);
 const server = spawn(
   "python3",
   ["-m", "http.server", "8051", "--bind", "127.0.0.1", "-d", "dist"],
@@ -1268,6 +1316,94 @@ try {
       await p.reload();
       await click("#classifiers");
       assert.equal(await text("article h3"), "Read a prediction row");
+      await click("#close");
+      await click("#confidence");
+      await p.selectOption("#confidence-lesson", "3");
+      await button("Step through Python");
+      await p.waitForSelector("#confidence-step");
+      await button("Next");
+      assert.match(await text("#confidence-step"), /forecast/);
+      await button("Previous");
+      await button("Explore a reliability diagram");
+      assert.match(await text("#confidence-comparison"), /overestimates/);
+      await button("Underestimate example");
+      assert.match(await text("#confidence-comparison"), /underestimates/);
+      await p.focus("#confidence-forecast");
+      await p.keyboard.press("End");
+      assert.match(await text("#confidence-hand-metrics"), /∞/);
+      await p
+        .getByRole("button", {
+          name: "Open the calibration study",
+          exact: true,
+        })
+        .click();
+      assert(await p.locator("#confidence-reveal").isDisabled());
+      assert.equal(await p.locator("#confidence-results table").count(), 0);
+      await button("Fit base and calibrators");
+      await p.waitForFunction(
+        () => !document.querySelector("#confidence-reveal").disabled,
+        null,
+        { timeout: 95000 },
+      );
+      assert.match(await text("#confidence-status"), /has not been read/);
+      assert.equal(await p.locator("#confidence-results table").count(), 0);
+      await button("Reveal final evaluation");
+      await p.waitForSelector("#confidence-results table");
+      assert.match(await text("#confidence-results table"), /0.1585/);
+      assert.match(await text("#confidence-results table"), /0.1446/);
+      assert.match(await text("#confidence-results table"), /∞/);
+      assert(await p.locator("#confidence-reveal").isDisabled());
+      assert(await p.locator("#confidence-fit").isDisabled());
+      if (engine === chromium) {
+        await p
+          .locator("#confidence-results table")
+          .first()
+          .evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m11-results.png" });
+      }
+      await p.selectOption("#confidence-method", "isotonic");
+      assert.match(
+        await text("#confidence-final-diagram table"),
+        /80–100%.*6/s,
+      );
+      if (engine === chromium) {
+        await p
+          .locator("#confidence-final-diagram")
+          .evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m11-reliability.png" });
+      }
+      const confidenceExport = p.waitForEvent("download");
+      await button("Export final comparison");
+      assert.equal(
+        (await confidenceExport).suggestedFilename(),
+        "odds-confidence-final.json",
+      );
+      await button("Back to lesson");
+      await button("Check your calculation");
+      await p.fill("#confidence-practice input", "0.0625");
+      await button("Check Brier score");
+      assert.match(await text("article [role=status]"), /mean is 0.0625/);
+      await button("Transfer to Python");
+      await button("Repair Brier contribution");
+      await run(/Square the probability difference/);
+      await p.fill(
+        "textarea",
+        "def squared_error(p, y):\n    return (p - y) ** 2",
+      );
+      await run(/Passed five Brier/);
+      await button("Score two delivery forecasts");
+      await p.fill(
+        "textarea",
+        "def two_trial_brier(p_first, y_first, p_second, y_second):\n    return ((p_first - y_first) ** 2 + (p_second - y_second) ** 2) / 2",
+      );
+      await run(/Passed five Brier/);
+      await click("#close");
+      await p.reload();
+      await click("#confidence");
+      assert.equal(
+        await text("article h3"),
+        "Penalize being certain and wrong",
+      );
       assert.deepEqual(errors, []);
       console.log(engine.name(), "passed");
     } finally {

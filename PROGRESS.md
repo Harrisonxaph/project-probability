@@ -53,3 +53,8 @@ Next milestone is M10, Probabilistic Machine Learning.
 Six lessons introduce features, labels, held-out validation, Bernoulli Naive Bayes, logistic regression, class order and thresholds. Learners can label a practice example, derive the default Bayes prediction by hand and fit two genuine optional local scikit-learn models. The toy data uses distinct record IDs and keeps validation labels out of the training worker. The lab compares probability rows, flags, misses and false alarms. Python practice teaches class order and inclusive thresholds. Lesson position persists, while fitted results remain in session memory.
 
 Next milestone is M11, AI Confidence Laboratory.
+
+## M11 AI Confidence Laboratory
+Six lessons introduce calibration, reliability diagrams, Brier score, log loss and the separation between training, calibration and final data. Learners can explore overestimation or underestimation offline with ten illustrative cases, then run an optional local study on three disjoint synthetic cohorts. The study compares base logistic, sigmoid-calibrated and isotonic forecasts after a separate final reveal. Endpoint log loss is unclipped and can be infinite. Learners can export the study and practice Python Brier calculations. The final result stays in session memory, and lesson progress persists.
+
+Next milestone is M12, Neural Network Probabilities.

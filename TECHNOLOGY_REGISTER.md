@@ -30,3 +30,6 @@ NumPy 2.0.2 converts ordinary lists to typed arrays and produces arrays of rando
 
 ## M10 use
 Scikit-learn 1.6.1 receives binary feature rows and class labels. LogisticRegression estimates weights and an intercept and maps its score through the sigmoid. BernoulliNB estimates smoothed feature likelihoods within each class and normalizes their products. The plain Python worked example uses matching row counts to reproduce the tiny Bernoulli prediction. predict_proba returns one column per model class in classes_ order. SciPy and OpenBLAS support the optional fit through the locked Pyodide runtime. Display and threshold decisions use the returned scores. Model scores may be poorly calibrated.
+
+## M11 use
+The confidence study reuses the optional scikit-learn runtime. LogisticRegression first fits a base model on training loads and labels. A second logistic regression receives the base model's linear scores and calibration labels and returns a sigmoid adjustment. IsotonicRegression receives base probabilities and calibration labels and fits a monotone mapping. Both methods can change the quality of estimates in either direction. A reliability bin compares mean forecast with observed share. Browser arithmetic computes the Brier score and unclipped log loss for all three fixed methods on the same final cases.

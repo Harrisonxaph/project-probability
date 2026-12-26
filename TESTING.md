@@ -22,3 +22,6 @@ The Python reference check verifies six complete recordings, the Boolean type, a
 
 ## M6 Decision Laboratory
 The Python reference check verifies five recordings, including function argument state and the returned weighted mean. Node checks integer expected fuel, the inclusive threshold, exact fuel fits, ties, zero and full storm chance, impossible routes and invalid inputs. Browser checks inspect CPython calls, compare a saved baseline, export scenario history, check arithmetic, run return-value repair and transfer offline, and resume the lesson. Chromium captures the planner and route comparison.
+
+## M7 Monte Carlo Laboratory
+The Python reference check verifies four plain CPython recordings. Model checks cover exact benchmark probabilities, boundaries, valid intervals and reproducibility at 100,000 journeys. Browser tests run both local timed kernels on identical input, compare the measured counts with a separate Python RNG stream, rerun cached NumPy offline, inspect an array trace, repair a strict comparison, transfer the estimator to robot delays, export a batch and resume the last lesson. Chromium captures the journey results and NumPy comparison.

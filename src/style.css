@@ -786,3 +786,26 @@ dialog:has(#decision-lesson) article,
 dialog:has(#decision-form) article {
   white-space: normal;
 }
+#monte-lesson {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+}
+.monte-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+  align-items: end;
+}
+#monte-state {
+  white-space: pre-line;
+}
+#monte-position {
+  color: var(--cyan);
+  font-weight: 650;
+}
+dialog:has(#monte-lesson) article,
+dialog:has(#monte-form) article,
+dialog:has(#monte-benchmark) article {
+  white-space: normal;
+}

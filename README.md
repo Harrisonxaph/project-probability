@@ -11,7 +11,7 @@ With Node 24 and Python 3.12 on PATH as python3, run `npm ci` and `npm start`. O
 
 Wait for the offline indicator. Run one workshop example while connected to cache the optional local interpreter. Browser storage can be cleared or evicted, especially in private mode. Export JSON regularly. History is per session.
 
-Read [architecture](ARCHITECTURE.md), [validation](TESTING.md), [scope](PROGRESS.md) and [milestones](ROADMAP.md). M0 through M6.
+Read [architecture](ARCHITECTURE.md), [validation](TESTING.md), [scope](PROGRESS.md) and [milestones](ROADMAP.md). M0 through M7.
 
 ## Repeated experiments
 Open **Repeated experiments** for three loop lessons, a ten-flip CPython recording, seeded browser batches and independent tally exercises. See the [phone batch view](docs/m2-batch.png).
@@ -27,3 +27,6 @@ Open **Conditional Probability** to compare coloured draws with and without repl
 
 ## Decision Laboratory
 Open **Decision Laboratory** to compare fictional probe routes under uncertain weather. Inspect Python function calls and return values, calculate a weighted cost, and explore how fuel and risk limits change the decision. [Mission planner](docs/m6-planner.png) · [Route comparison](docs/m6-comparison.png)
+
+## Monte Carlo Laboratory
+Open **Monte Carlo Laboratory** to simulate up to 100,000 fictional probe journeys, compare estimated risk with an exact model calculation, and inspect uncertainty. The optional local NumPy comparison times an ordinary Python loop and a vectorized calculation on identical inputs. [Journey results](docs/m7-journeys.png) · [NumPy comparison](docs/m7-numpy.png)

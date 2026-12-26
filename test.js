@@ -1,3 +1,9 @@
+import {
+  exactOverBudget,
+  journeyDefaults,
+  simulateJourneys,
+  wilsonInterval,
+} from "./src/monte-model.js";
 import { evaluateMission, missionDefaults } from "./src/decision-model.js";
 import { contingency, drawTree, simulation } from "./src/condition-model.js";
 import {
@@ -202,6 +208,36 @@ assert.equal(
 assert.throws(() => evaluateMission({ ...missionDefaults, riskLimit: -1 }));
 assert.throws(() => evaluateMission({ ...missionDefaults, storm: 101 }));
 assert.throws(() => evaluateMission({ ...missionDefaults, fuelLimit: 2.1 }));
+assert.equal(exactOverBudget(journeyDefaults), 0.15625);
+assert.equal(exactOverBudget({ ...journeyDefaults, chance: 0 }), 0);
+assert.equal(exactOverBudget({ ...journeyDefaults, chance: 100 }), 1);
+assert.equal(exactOverBudget({ ...journeyDefaults, budget: 15 }), 0);
+assert.equal(exactOverBudget({ ...journeyDefaults, budget: 5 }), 1);
+assert.throws(() => simulateJourneys({ ...journeyDefaults, size: 0 }));
+assert.throws(() => simulateJourneys({ ...journeyDefaults, chance: 101 }));
+assert.throws(() => simulateJourneys({ ...journeyDefaults, seed: -1 }));
+const journeys = simulateJourneys({ ...journeyDefaults, size: 100000 });
+assert.deepEqual(
+  journeys,
+  simulateJourneys({ ...journeyDefaults, size: 100000 }),
+);
+assert.equal(
+  journeys.counts.reduce((a, b) => a + b),
+  100000,
+);
+assert.equal(journeys.over, journeys.counts[2] + journeys.counts[3]);
+assert.equal(
+  simulateJourneys({ ...journeyDefaults, size: 10, budget: 15 }).over,
+  0,
+);
+assert.equal(wilsonInterval(0, 1)[0], 0);
+assert(wilsonInterval(0, 1)[1] > 0.7);
+assert.equal(wilsonInterval(1, 1)[1], 1);
+assert(
+  wilsonInterval(25, 100)[1] - wilsonInterval(25, 100)[0] <
+    wilsonInterval(1, 4)[1] - wilsonInterval(1, 4)[0],
+);
+assert.throws(() => wilsonInterval(0, 0));
 const server = spawn(
   "python3",
   ["-m", "http.server", "8051", "--bind", "127.0.0.1", "-d", "dist"],
@@ -661,6 +697,95 @@ try {
         await text("article h3"),
         "Average outcomes with unequal chances",
       );
+      await click("#close");
+      await click("#monte");
+      await p.selectOption("#monte-lesson", "2");
+      await button("Step through Python");
+      await p.waitForSelector("#monte-step");
+      await button("Next");
+      assert.match(await text("#monte-state"), /costs \(list\)/);
+      await button("Previous");
+      await button("Open the journey simulator");
+      await button("Run journeys");
+      await p.waitForSelector("#monte-results table");
+      assert.match(await text("#monte-results tbody"), /154 \/ 1,000/);
+      await p.fill('#monte-form input[name="size"]', "100000");
+      await button("Run journeys");
+      await p.waitForFunction(() =>
+        document
+          .querySelector("#monte-results tbody")
+          .textContent.includes("100,000"),
+      );
+      assert.match(await text("#monte-results"), /Previous assumptions/);
+      await button("Next journey");
+      assert.match(await text("#monte-position"), /1 \/ 100000/);
+      await button("Fast-forward");
+      assert.match(await text("#monte-position"), /100000 \/ 100000/);
+      const simulationsExport = p.waitForEvent("download");
+      await button("Export journey history");
+      assert.equal(
+        (await simulationsExport).suggestedFilename(),
+        "odds-monte-carlo.json",
+      );
+      if (engine === chromium) {
+        await p
+          .locator("#monte-results")
+          .evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m7-journeys.png" });
+      }
+      await p.fill('#monte-form input[name="size"]', "1000");
+      await button("Compare Python and NumPy");
+      await p.context().setOffline(false);
+      await button("Run timed comparison");
+      await p.waitForSelector("#monte-benchmark-results table", {
+        timeout: 95000,
+      });
+      const getCounts = () =>
+        p
+          .locator("#monte-benchmark-results tbody td:first-of-type")
+          .allTextContents();
+      assert.deepEqual(await getCounts(), ["175", "175", "141"]);
+      if (engine === chromium) {
+        await p
+          .locator("#monte-benchmark-results")
+          .evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m7-numpy.png" });
+      }
+      await p.context().setOffline(true);
+      await button("Run timed comparison");
+      await p.waitForFunction(
+        () =>
+          document.querySelector("#monte-benchmark-status").textContent ===
+          "Comparison complete.",
+        null,
+        { timeout: 95000 },
+      );
+      assert.deepEqual(await getCounts(), ["175", "175", "141"]);
+      await button("Back to lesson");
+      await p.selectOption("#monte-lesson", "4");
+      await button("Step through Python");
+      await button("Run NumPy example");
+      await p.waitForSelector("#monte-step", { timeout: 95000 });
+      for (let i = 0; i < 4; i++) await button("Next");
+      assert.match(await text("#monte-state"), /False\s+False\s+True\s+False/);
+      await button("Back to lesson");
+      await button("Repair an estimator");
+      await run(/print 0.25 once/);
+      await p.fill(
+        "textarea",
+        'over = 0\nfor fuel in costs:\n    if fuel > budget:\n        over += 1\nif len(costs) == 0:\n    print("No trials")\nelse:\n    print(over / len(costs))',
+      );
+      await run(/Passed five estimate/);
+      await button("Estimate late deliveries");
+      await p.fill(
+        "textarea",
+        'over = 0\nfor delay in delays:\n    if delay > limit:\n        over += 1\nif len(delays) == 0:\n    print("No trials")\nelse:\n    print(over / len(delays))',
+      );
+      await run(/Passed five estimate/);
+      await click("#close");
+      await p.reload();
+      await click("#monte");
+      assert.equal(await text("article h3"), "Put the trial costs in an array");
       assert.deepEqual(errors, []);
       console.log(engine.name(), "passed");
     } finally {

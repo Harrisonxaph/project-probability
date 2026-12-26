@@ -33,6 +33,13 @@ export const topics = [
   "Decision risk",
   "Decision thresholds",
   "Decision under uncertainty",
+  "Monte Carlo trials",
+  "Random sampling",
+  "Monte Carlo estimates",
+  "Estimation uncertainty",
+  "NumPy arrays",
+  "Vectorization",
+  "Simulation implementation",
 ];
 export const levels = {
   Viewed: 1,
@@ -70,6 +77,10 @@ export function restore(raw) {
       (!Number.isInteger(p.decisionLesson) ||
         p.decisionLesson < 0 ||
         p.decisionLesson > 4)) ||
+    (p.monteLesson !== undefined &&
+      (!Number.isInteger(p.monteLesson) ||
+        p.monteLesson < 0 ||
+        p.monteLesson > 5)) ||
     !Array.isArray(p.events) ||
     !p.events.every(
       (e) =>

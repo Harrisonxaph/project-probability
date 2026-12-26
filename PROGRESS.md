@@ -33,3 +33,8 @@ Next milestone is M6, Decision Laboratory.
 Five lessons introduce function definitions, arguments, return values, expected fuel, risk thresholds and uncertain assumptions. Learners evaluate two fictional probe routes, save a baseline and inspect each weighted cost and reason for eligibility. The recorded inspector shows calls and return values. Two optional local Python exercises check that learner functions return a weighted value as needed by the caller. Lesson position persists and scenario history is session data.
 
 Next milestone is M7, Monte Carlo Laboratory.
+
+## M7 Monte Carlo Laboratory
+Six lessons teach journey totals, random sampling, repeated estimates, approximate uncertainty and NumPy arrays. The seeded browser simulator compares an estimate with an analytic benchmark, replays journey summaries and exports session history. Optional on-device NumPy runs two array examples and times vectorized and ordinary Python aggregation on identical inputs. Separate Python and browser RNG streams are identified. The workshop checks repair and transfer with empty inputs and values equal to the limit. Mobile checks use browser emulation.
+
+Next milestone is M8, Bayesian Evidence Laboratory.

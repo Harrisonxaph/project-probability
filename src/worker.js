@@ -58,13 +58,14 @@ def evaluate():
     if len(source)>800:
         raise ValueError("Keep the example under 800 characters.")
     tree=ast.parse(source)
-    if task>=13:
+    if 13<=task<=14:
         return check_function(tree)
     extra=(ast.For,ast.If,ast.Compare,ast.Eq,ast.AugAssign,ast.Add)
     boolean_nodes=(ast.BoolOp,ast.And,ast.Or,ast.UnaryOp,ast.Not)
+    estimate_nodes=(ast.Gt,ast.GtE)
     dictionary_nodes=(ast.Dict,ast.Subscript)
     for node in ast.walk(tree):
-        if not isinstance(node,(ast.Module,ast.Import,ast.alias,ast.Name,ast.Load,ast.Store,ast.Assign,ast.Call,ast.Expr,ast.List,ast.BinOp,ast.Div,ast.Constant,ast.Attribute)+(extra if task>=3 else ())+(dictionary_nodes if 9<=task<=10 else ())+(boolean_nodes if task>=11 else ())):
+        if not isinstance(node,(ast.Module,ast.Import,ast.alias,ast.Name,ast.Load,ast.Store,ast.Assign,ast.Call,ast.Expr,ast.List,ast.BinOp,ast.Div,ast.Constant,ast.Attribute)+(extra if task>=3 else ())+(dictionary_nodes if 9<=task<=10 else ())+(boolean_nodes if task>=11 else ())+(estimate_nodes if task>=15 else ())):
             raise ValueError("Use simple assignments, lists, imports and calls in this workshop.")
         if isinstance(node,ast.AugAssign) and not (
             isinstance(node.target,ast.Name) and isinstance(node.value,ast.Constant)
@@ -72,7 +73,7 @@ def evaluate():
         ):
             raise ValueError("Use a named counter followed by += 1.")
         if isinstance(node,ast.For):
-            valid_list = isinstance(node.iter,ast.Name) and node.iter.id in (('times','goals') if task>=9 else ('flips','readings'))
+            valid_list = isinstance(node.iter,ast.Name) and node.iter.id in (('costs','delays') if task>=15 else ('times','goals') if task>=9 else ('flips','readings'))
             valid_range = (isinstance(node.iter,ast.Call) and isinstance(node.iter.func,ast.Name)
                 and node.iter.func.id=='range' and len(node.iter.args)==1
                 and isinstance(node.iter.args[0],ast.Constant)
@@ -84,7 +85,7 @@ def evaluate():
             raise ValueError("Use literal values inside your list here.")
         if isinstance(node,ast.alias) and (node.name!='random' or node.asname):
             raise ValueError("Only import random here.")
-        if isinstance(node,ast.Name) and (node.id.startswith('_') or isinstance(node.ctx,ast.Store) and (node.id in ('print','random','range','flips','readings','times','goals') or task>=7 and node.id in ('matches','total','completed','attempted') or task>=11 and node.id in ('first','second','warning','fault'))):
+        if isinstance(node,ast.Name) and (node.id.startswith('_') or isinstance(node.ctx,ast.Store) and (node.id in ('print','random','range','flips','readings','times','goals') or task>=7 and node.id in ('matches','total','completed','attempted') or task>=11 and node.id in ('first','second','warning','fault') or task>=15 and node.id in ('costs','delays','budget','limit','len'))):
             raise ValueError("Choose a plain variable name such as result.")
         if isinstance(node,ast.Assign) and any(not isinstance(t,(ast.Name,ast.Subscript) if task>=9 else ast.Name) for t in node.targets):
             raise ValueError("Assign to a variable name.")
@@ -94,7 +95,7 @@ def evaluate():
             continue
         if isinstance(node,ast.Attribute) and (not isinstance(node.value,ast.Name) or node.value.id!='random' or node.attr not in ('seed','choice','randint')):
             raise ValueError("Try random.choice, random.randint or random.seed.")
-        if isinstance(node,ast.Call) and not (isinstance(node.func,ast.Attribute) or isinstance(node.func,ast.Name) and node.func.id in ('print','range')):
+        if isinstance(node,ast.Call) and not (isinstance(node.func,ast.Attribute) or isinstance(node.func,ast.Name) and (node.func.id in ('print','range') or task>=15 and node.func.id=='len')):
             raise ValueError("Call print or a function inside random.")
     if not tree.body:
         raise ValueError("Write an instruction first.")
@@ -105,10 +106,11 @@ def evaluate():
     cases = [[other,target,target],[],[other]*3,[target]*4,[target,other]]
     ratio_cases = [(1,2),(2,3),(0,4),(5,5)]
     frequency_cases = [[1,1,2,4],[],[3,3,3],[0,3,1,0,3,0]]
-    if (4<=task<=6 or 9<=task<=10) and not any(isinstance(n,ast.For) for n in tree.body):
+    if (4<=task<=6 or 9<=task<=10 or task>=15) and not any(isinstance(n,ast.For) for n in tree.body):
         raise ValueError("Use a for loop to visit each entry.")
     branch_cases=[(True,True),(True,False),(False,True),(False,False)]
-    for seed in range(len(branch_cases) if task>=11 else len(frequency_cases) if task>=9 else len(ratio_cases) if task>=7 else len(cases) if task>=4 else 12):
+    estimate_cases=[([6,9,12,9],9),([],8),([4,4],4),([8,2,7],6),([2,3],0)]
+    for seed in range(len(estimate_cases) if task>=15 else len(branch_cases) if task>=11 else len(frequency_cases) if task>=9 else len(ratio_cases) if task>=7 else len(cases) if task>=4 else 12):
         rng=random.Random(seed)
         calls=[]
         def choose(values):
@@ -122,7 +124,12 @@ def evaluate():
                 raise ValueError("Use a whole number from 0 to 20 for range.")
             return range(n)
         state={'__builtins__':{'print':print,'range':small_range,'__import__':lambda *args:module}}
-        if task>=11:
+        if task>=15:
+            values,limit=estimate_cases[seed]
+            names=('costs','budget') if task==15 else ('delays','limit')
+            state.update(zip(names,(list(values),limit)))
+            state['__builtins__']['len']=len
+        elif task>=11:
             left,right=branch_cases[seed]
             if task==11:
                 state.update(first='Red' if left else 'Blue', second='Red' if right else 'Blue')
@@ -147,6 +154,20 @@ def evaluate():
             first=output.getvalue()
         if task==3:
             break
+        if task>=15:
+            display=output.getvalue().splitlines()
+            if not values:
+                expected="No trials"
+                correct=display==[expected]
+            else:
+                expected=sum(value>limit for value in values)/len(values)
+                try:
+                    correct=len(display)==1 and math.isclose(float(display[0]),expected,rel_tol=1e-12,abs_tol=1e-12)
+                except ValueError:
+                    correct=False
+            if not correct:
+                return [first,False,f"For values {values} and limit {limit}, print {expected} once.",frames]
+            continue
         if task>=11:
             expected=('Two red','First red only','First blue','First blue') if task==11 else ('True warning','False alarm','Missed fault','Clear')
             if output.getvalue()!=expected[seed]+chr(10):

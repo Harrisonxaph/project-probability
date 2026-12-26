@@ -1,0 +1,416 @@
+{
+  "version": "3.12.14",
+  "recordings": [
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "features": [
+            "list",
+            "[1, 0]"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "features": [
+            "list",
+            "[1, 0]"
+          ],
+          "label": [
+            "str",
+            "'Fault'"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "features": [
+            "list",
+            "[1, 0]"
+          ],
+          "label": [
+            "str",
+            "'Fault'"
+          ],
+          "vibration": [
+            "int",
+            "1"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "features": [
+            "list",
+            "[1, 0]"
+          ],
+          "label": [
+            "str",
+            "'Fault'"
+          ],
+          "vibration": [
+            "int",
+            "1"
+          ]
+        },
+        "1 Fault\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "x_train": [
+            "list",
+            "[[1, 1], [0, 0]]"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "x_train": [
+            "list",
+            "[[1, 1], [0, 0]]"
+          ],
+          "y_train": [
+            "list",
+            "['Fault', 'Healthy']"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "x_train": [
+            "list",
+            "[[1, 1], [0, 0]]"
+          ],
+          "y_train": [
+            "list",
+            "['Fault', 'Healthy']"
+          ],
+          "x_validation": [
+            "list",
+            "[[0, 1]]"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "x_train": [
+            "list",
+            "[[1, 1], [0, 0]]"
+          ],
+          "y_train": [
+            "list",
+            "['Fault', 'Healthy']"
+          ],
+          "x_validation": [
+            "list",
+            "[[0, 1]]"
+          ]
+        },
+        "[1, 1] Fault\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "fault": [
+            "float",
+            "0.16666666666666666"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "fault": [
+            "float",
+            "0.16666666666666666"
+          ],
+          "healthy": [
+            "float",
+            "0.05555555555555555"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "fault": [
+            "float",
+            "0.16666666666666666"
+          ],
+          "healthy": [
+            "float",
+            "0.05555555555555555"
+          ],
+          "evidence": [
+            "float",
+            "0.2222222222222222"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "fault": [
+            "float",
+            "0.16666666666666666"
+          ],
+          "healthy": [
+            "float",
+            "0.05555555555555555"
+          ],
+          "evidence": [
+            "float",
+            "0.2222222222222222"
+          ]
+        },
+        "0.75\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {},
+        ""
+      ],
+      [
+        3,
+        {
+          "score": [
+            "float",
+            "0.5"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "score": [
+            "float",
+            "0.5"
+          ],
+          "probability": [
+            "float",
+            "0.6224593312018546"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "score": [
+            "float",
+            "0.5"
+          ],
+          "probability": [
+            "float",
+            "0.6224593312018546"
+          ]
+        },
+        "0.6224593312018546\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "classes": [
+            "list",
+            "['Fault', 'Healthy']"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "classes": [
+            "list",
+            "['Fault', 'Healthy']"
+          ],
+          "probabilities": [
+            "list",
+            "[0.75, 0.25]"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "classes": [
+            "list",
+            "['Fault', 'Healthy']"
+          ],
+          "probabilities": [
+            "list",
+            "[0.75, 0.25]"
+          ],
+          "column": [
+            "int",
+            "0"
+          ]
+        },
+        ""
+      ],
+      [
+        5,
+        {
+          "classes": [
+            "list",
+            "['Fault', 'Healthy']"
+          ],
+          "probabilities": [
+            "list",
+            "[0.75, 0.25]"
+          ],
+          "column": [
+            "int",
+            "0"
+          ],
+          "fault_score": [
+            "float",
+            "0.75"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "classes": [
+            "list",
+            "['Fault', 'Healthy']"
+          ],
+          "probabilities": [
+            "list",
+            "[0.75, 0.25]"
+          ],
+          "column": [
+            "int",
+            "0"
+          ],
+          "fault_score": [
+            "float",
+            "0.75"
+          ]
+        },
+        "0.75\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "fault_score": [
+            "float",
+            "0.75"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "fault_score": [
+            "float",
+            "0.75"
+          ],
+          "threshold": [
+            "float",
+            "0.75"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "fault_score": [
+            "float",
+            "0.75"
+          ],
+          "threshold": [
+            "float",
+            "0.75"
+          ],
+          "flag": [
+            "bool",
+            "True"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "fault_score": [
+            "float",
+            "0.75"
+          ],
+          "threshold": [
+            "float",
+            "0.75"
+          ],
+          "flag": [
+            "bool",
+            "True"
+          ]
+        },
+        "True\n"
+      ]
+    ]
+  ]
+}

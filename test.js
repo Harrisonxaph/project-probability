@@ -1,4 +1,12 @@
 import {
+  assess,
+  manualPrediction,
+  training,
+  validateSplit,
+  validation,
+  verifyProbabilities,
+} from "./src/classification-model.js";
+import {
   bitKeys,
   chain,
   enumerate,
@@ -401,6 +409,50 @@ for (let mask = 0; mask < 64; mask++) {
         }
 }
 assert.equal(dagCount, 25);
+validateSplit(training, validation);
+assert.throws(
+  () => validateSplit(training, [...validation, training[0]]),
+  /both splits/,
+);
+assert.throws(
+  () => validateSplit(training, [validation[0], validation[0]]),
+  /unique ID/,
+);
+assert.throws(
+  () =>
+    validateSplit(
+      training.filter((row) => row.label === "Fault"),
+      validation,
+    ),
+  /both labels/,
+);
+assert.throws(
+  () => validateSplit(training, [{ ...validation[0], heat: 2 }]),
+  /binary features/,
+);
+assert.throws(
+  () => verifyProbabilities(["Healthy", "Fault"], [[0.8, 0.5]], 1),
+  /invalid/,
+);
+assert.throws(
+  () => verifyProbabilities(["Fault", "Fault"], [[0.5, 0.5]], 1),
+  /invalid/,
+);
+assert.deepEqual(
+  manualPrediction(training, [1, 1]).find((c) => c.label === "Fault").matches,
+  [3, 2],
+);
+assert(
+  Math.abs(manualPrediction(training, [1, 1])[0].probability - 0.75) < 1e-12,
+);
+for (const [i, row] of [
+  [0, [0.25, 0.75]],
+  [1, [0.75, 0.25]],
+]) {
+  const order = i === 0 ? ["Healthy", "Fault"] : ["Fault", "Healthy"];
+  assert.equal(assess(order, [row], [validation[0]], 0.75).counts.tp, 1);
+  assert.equal(assess(order, [row], [validation[0]], 0.76).counts.fn, 1);
+}
 const server = spawn(
   "python3",
   ["-m", "http.server", "8051", "--bind", "127.0.0.1", "-d", "dist"],
@@ -1107,6 +1159,115 @@ try {
       await p.reload();
       await click("#networks");
       assert.equal(await text("article h3"), "Combine small factors first");
+      await click("#close");
+      await click("#classifiers");
+      await button("Practice labelling a record");
+      await button("Healthy");
+      assert.match(await text("article"), /outside both lab datasets/);
+      await button("Back to lesson");
+      await p.selectOption("#classifier-lesson", "4");
+      await button("Step through Python");
+      await p.waitForSelector("#classifier-step");
+      await button("Next");
+      assert.match(await text("#classifier-state"), /classes \(list\)/);
+      await button("Previous");
+      await button("Open the classifier lab");
+      assert.match(await text("#classifier-hand"), /75.00%/);
+      await click("#classifier-training summary");
+      assert.equal(await p.locator("#classifier-training tbody tr").count(), 8);
+      await click("#classifier-heldout summary");
+      assert.equal(await p.locator("#classifier-heldout tbody tr").count(), 12);
+      await p.context().setOffline(false);
+      await button("Fit both models");
+      await p.waitForSelector("#classifier-validation table", {
+        timeout: 95000,
+      });
+      assert.match(
+        await text("#classifier-fit-status"),
+        /Manual Bayes example agrees/,
+      );
+      assert.match(await text("#classifier-probe"), /75.00%/);
+      await click("#classifier-parameters summary");
+      assert.match(await text("#classifier-parameters"), /Healthy.*intercept/s);
+      assert.match(await text("#classifier-parameters"), /66.67% and 50.00%/);
+      await click("#classifier-parameters summary");
+      assert.match(
+        await text("#classification-counts"),
+        /True flags 4 · False alarms 2 · Missed faults 2 · Correct clears 4/,
+      );
+      if (engine === chromium) {
+        await p
+          .locator("#classifier-probe")
+          .evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m10-models.png" });
+      }
+      const scores = await p
+        .locator("#classifier-validation tbody td:nth-of-type(2)")
+        .allTextContents();
+      await p.focus("#classifier-threshold");
+      await p.keyboard.press("End");
+      assert.match(
+        await text("#classification-counts"),
+        /True flags 0 · False alarms 0 · Missed faults 6 · Correct clears 6/,
+      );
+      assert.deepEqual(
+        await p
+          .locator("#classifier-validation tbody td:nth-of-type(2)")
+          .allTextContents(),
+        scores,
+      );
+      await p.keyboard.press("Home");
+      assert.match(
+        await text("#classification-counts"),
+        /True flags 6 · False alarms 6 · Missed faults 0 · Correct clears 0/,
+      );
+      await p.selectOption("#classifier-model", "logistic");
+      assert.notDeepEqual(
+        await p
+          .locator("#classifier-validation tbody td:nth-of-type(2)")
+          .allTextContents(),
+        scores,
+      );
+      if (engine === chromium) {
+        await p
+          .locator("#classifier-validation")
+          .evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m10-validation.png" });
+      }
+      const validationExport = p.waitForEvent("download");
+      await button("Export validation comparison");
+      assert.equal(
+        (await validationExport).suggestedFilename(),
+        "odds-classifier-validation.json",
+      );
+      await p.context().setOffline(true);
+      await button("Fit both models");
+      await p.waitForFunction(
+        () =>
+          document
+            .querySelector("#classifier-fit-status")
+            .textContent.includes("Manual Bayes example agrees"),
+        null,
+        { timeout: 95000 },
+      );
+      await button("Back to lesson");
+      await button("Repair a class lookup");
+      await run(/Find Fault by name/);
+      await p.fill(
+        "textarea",
+        'column = classes.index("Fault")\nprint(probabilities[column] >= threshold)',
+      );
+      await run(/Passed four classifier/);
+      await button("Flag late robot deliveries");
+      await p.fill(
+        "textarea",
+        'print(probabilities[classes.index("Late")] >= threshold)',
+      );
+      await run(/Passed four classifier/);
+      await click("#close");
+      await p.reload();
+      await click("#classifiers");
+      assert.equal(await text("article h3"), "Read a prediction row");
       assert.deepEqual(errors, []);
       console.log(engine.name(), "passed");
     } finally {

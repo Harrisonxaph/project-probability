@@ -931,3 +931,31 @@ dialog:has(#network-observations) article,
 dialog:has(#network-edges) article {
   white-space: normal;
 }
+#classifier-lesson {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+}
+.classify-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+  align-items: end;
+}
+.classify-fields select {
+  width: 100%;
+  display: block;
+  margin-block: 6px;
+}
+#classifier-cutoff,
+#classification-counts {
+  color: var(--cyan);
+  font-weight: 650;
+}
+#classifier-state {
+  white-space: pre-line;
+}
+dialog:has(#classifier-lesson) article,
+dialog:has(#classifier-fit) article {
+  white-space: normal;
+}

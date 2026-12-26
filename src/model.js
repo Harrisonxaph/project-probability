@@ -53,6 +53,13 @@ export const topics = [
   "Network evidence",
   "Exact inference",
   "Network implementation",
+  "Features and labels",
+  "Training and validation",
+  "Bernoulli Naive Bayes",
+  "Logistic regression",
+  "Classifier probability rows",
+  "Classification thresholds",
+  "Classifier implementation",
 ];
 export const levels = {
   Viewed: 1,
@@ -102,6 +109,10 @@ export function restore(raw) {
       (!Number.isInteger(p.networkLesson) ||
         p.networkLesson < 0 ||
         p.networkLesson > 5)) ||
+    (p.classificationLesson !== undefined &&
+      (!Number.isInteger(p.classificationLesson) ||
+        p.classificationLesson < 0 ||
+        p.classificationLesson > 5)) ||
     !Array.isArray(p.events) ||
     !p.events.every(
       (e) =>

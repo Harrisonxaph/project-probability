@@ -27,3 +27,6 @@ Python's built-in `statistics.multimode` receives the travel-time list, tallies 
 
 ## M7 use
 NumPy 2.0.2 converts ordinary lists to typed arrays and produces arrays of random draws with PCG64. Array comparisons return Boolean masks. Summing across columns returns one detour count per journey. Compiled array operations can avoid Python iteration overhead at large sizes, with memory allocation and setup costs. Ordinary Python loops express the same calculation and support small hand checks. Pyodide executes both methods in an optional browser worker. HTML shows the returned measurements. This release requires no scientific dependency for the browser-only journey simulator.
+
+## M10 use
+Scikit-learn 1.6.1 receives binary feature rows and class labels. LogisticRegression estimates weights and an intercept and maps its score through the sigmoid. BernoulliNB estimates smoothed feature likelihoods within each class and normalizes their products. The plain Python worked example uses matching row counts to reproduce the tiny Bernoulli prediction. predict_proba returns one column per model class in classes_ order. SciPy and OpenBLAS support the optional fit through the locked Pyodide runtime. Display and threshold decisions use the returned scores. Model scores may be poorly calibrated.

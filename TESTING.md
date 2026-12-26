@@ -31,3 +31,6 @@ The Python reference check verifies four plain CPython recordings. Model checks 
 
 ## M9 Bayesian Networks
 `python3 network_reference.py --test` verifies six recorded lessons and the independent Fraction world benchmark. Node checks all 25 acyclic three-node graphs with normalized binary tables, every combination of three observations or unknowns, and every query node. It compares exact enumeration with elimination and checks invalid rows, cycles and impossible evidence. Browser tests inspect a CPython trace, observe two sensors, open the eight worlds, edit arrows and rows, export a result, run both Python exercises offline and resume the lesson. Chromium captures the equipment graph and conditional rows.
+
+## M10 Probabilistic Machine Learning
+`python3 classification_reference.py --test` verifies six plain CPython teaching recordings. Node checks binary inputs, disjoint IDs, both labels, manual smoothed Bayes, normalized probability rows and threshold equality for reversed class order. Browser checks train both actual local models, compare the hand result, change the validation threshold without changing scores, swap models, export results, refit from cached assets offline and complete Python repair and transfer. Chromium captures the probe predictions and the validation table.

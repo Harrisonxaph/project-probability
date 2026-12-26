@@ -48,3 +48,8 @@ Next milestone is M9, Bayesian Networks.
 Six lessons introduce nested dictionaries, arrows, conditional rows, factorization, evidence, and exact inference. The equipment editor rejects cycles and rows that fail to normalize. Learners can compare exact enumeration with variable elimination and inspect both calculations. A Python repair and transfer exercise use the selected parent row to compute a joint probability. Edits and observations are session data, and lesson progress persists locally.
 
 Next milestone is M10, Probabilistic Machine Learning.
+
+## M10 Probabilistic Machine Learning
+Six lessons introduce features, labels, held-out validation, Bernoulli Naive Bayes, logistic regression, class order and thresholds. Learners can label a practice example, derive the default Bayes prediction by hand and fit two genuine optional local scikit-learn models. The toy data uses distinct record IDs and keeps validation labels out of the training worker. The lab compares probability rows, flags, misses and false alarms. Python practice teaches class order and inclusive thresholds. Lesson position persists, while fitted results remain in session memory.
+
+Next milestone is M11, AI Confidence Laboratory.

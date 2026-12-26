@@ -11,7 +11,7 @@ With Node 24 and Python 3.12 on PATH as python3, run `npm ci` and `npm start`. O
 
 Wait for the offline indicator. Run one workshop example while connected to cache the optional local interpreter. Browser storage can be cleared or evicted, especially in private mode. Export JSON regularly. History is per session.
 
-Read [architecture](ARCHITECTURE.md), [validation](TESTING.md), [scope](PROGRESS.md) and [milestones](ROADMAP.md). M0 through M9.
+Read [architecture](ARCHITECTURE.md), [validation](TESTING.md), [scope](PROGRESS.md) and [milestones](ROADMAP.md). M0 through M10.
 
 ## Repeated experiments
 Open **Repeated experiments** for three loop lessons, a ten-flip CPython recording, seeded browser batches and independent tally exercises. See the [phone batch view](docs/m2-batch.png).
@@ -36,3 +36,6 @@ Open **Bayesian Evidence Laboratory** to trace the warning counts in a fictional
 
 ## Bayesian Networks
 Open **Bayesian Networks** to model equipment dependencies, observe instrument readings, and compare variable elimination with explicit world enumeration. [Equipment network](docs/m9-network.png) · [Conditional tables](docs/m9-tables.png)
+
+## Probabilistic Machine Learning
+Open **Probabilistic Machine Learning** to fit logistic regression and Bernoulli Naive Bayes locally on fictional engine records. Compare a hand prediction and explore how thresholds change validation decisions. The optional runtime can run offline after its first successful download. [Model predictions](docs/m10-models.png) · [Validation decisions](docs/m10-validation.png)

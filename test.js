@@ -1,4 +1,15 @@
 import {
+  checkMission,
+  comparePolicies,
+  defaults as rescueDefaults,
+  highest,
+  makeScenario,
+  mass,
+  observe,
+  scan,
+  startMission,
+} from "./src/rescue-model.js";
+import {
   startTrack,
   moveTrack,
   likelihood,
@@ -616,6 +627,43 @@ for (let i = 0; i < 20; i++) {
   assert(attempt.next.particles.every((index) => index >= 0 && index < 35));
   twoD = attempt.next;
 }
+const perfect = { ...rescueDefaults, reliability: 100, contact: 100, scans: 1 };
+const ideal = comparePolicies(perfect, 40);
+assert.equal(ideal.probability.found, 40);
+assert.equal(ideal.probability.failed, 0);
+for (const result of Object.values(ideal)) {
+  assert.equal(result.found + result.failed, 40);
+  assert(result.interval[0] >= 0 && result.interval[1] <= 1);
+}
+assert.deepEqual(
+  comparePolicies(rescueDefaults, 20),
+  comparePolicies(rescueDefaults, 20),
+);
+const silent = startMission({ ...rescueDefaults, contact: 0 });
+assert.equal(silent.frame.reading, null);
+assert.deepEqual(silent.frame.predicted, silent.frame.posterior);
+assert.equal(silent.frame.posterior[16], 0.1875);
+const miss = scan(silent, 0);
+assert(!miss.history[0].found);
+assert.equal(miss.history[0].afterMiss[0], 0);
+assert(Math.abs(mass(miss.frame.posterior) - 1) < 1e-12);
+const found = scan(
+  startMission(perfect),
+  highest(startMission(perfect).frame.posterior),
+);
+assert.equal(found.status, "found");
+assert.throws(() => scan(found, 1));
+assert.throws(() => scan(silent, 35));
+assert.throws(() => checkMission({ ...rescueDefaults, scans: 0 }));
+assert.throws(() => comparePolicies(rescueDefaults, 10001));
+const stationary = makeScenario({ ...rescueDefaults, fuel: 0 });
+assert(
+  stationary.turns.every(
+    (turn) => turn.trueCell === stationary.turns[0].trueCell,
+  ),
+);
+assert.equal(observe(silent.prior, [6, 4], 1).evidenceMass, 0);
+assert.equal(highest([0.3, 0.3, 0.1]), 0);
 const server = spawn(
   "python3",
   ["-m", "http.server", "8051", "--bind", "127.0.0.1", "-d", "dist"],
@@ -1665,6 +1713,93 @@ try {
         await text("article h3"),
         "Normalize or flag missing support",
       );
+      await click("#close");
+      await click("#rescue");
+      await p.selectOption("#rescue-lesson", "2");
+      await button("Step through Python");
+      await p.waitForSelector("#rescue-python-step");
+      await button("Next");
+      assert.match(await text("#rescue-python-state"), /remaining \(list\)/);
+      await button("Open the search mission");
+      assert.equal(await p.locator(".rescue-grid button").count(), 35);
+      assert.equal(await p.locator("#rescue-truth").count(), 0);
+      if (engine === chromium) {
+        await p
+          .locator("#rescue-view")
+          .evaluate((node) => node.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m14-mission.png" });
+      }
+      await click("#rescue-setup summary");
+      await p.fill('#rescue-settings input[name="scans"]', "1");
+      await button("Restart mission");
+      await click('[data-sector="34"]');
+      await button("Scan selected sector");
+      assert.match(await text("#rescue-title"), /exhausted/);
+      assert.match(await text("#rescue-truth"), /Simulated location/);
+      await p.selectOption("#rescue-layer", "miss");
+      assert.match(await text("#rescue-sector"), /after empty scan 0.00%/);
+      await p.fill('#rescue-settings input[name="reliability"]', "100");
+      await p.fill('#rescue-settings input[name="contact"]', "100");
+      await button("Restart mission");
+      await button("Select most likely");
+      await button("Scan selected sector");
+      assert.equal(await text("#rescue-title"), "Probe located");
+      await button("Previous turn");
+      assert(await p.locator("#rescue-actions button").first().isDisabled());
+      await p.getByText("Mission log and export", { exact: true }).click();
+      const rescueExport = p.waitForEvent("download");
+      await button("Export played turns");
+      assert.equal(
+        (await rescueExport).suggestedFilename(),
+        "odds-rescue-mission.json",
+      );
+      await button("Compare search policies");
+      await p.fill('#rescue-comparison input[name="trials"]', "40");
+      await button("Run matched missions");
+      await p.waitForSelector("#rescue-results table");
+      assert.match(
+        await text("#rescue-results tbody tr:last-child"),
+        /40\s+0\s+100.00%/,
+      );
+      if (engine === chromium) {
+        await p
+          .locator("#rescue-results")
+          .evaluate((node) => node.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m14-comparison.png" });
+      }
+      await button("Qualification");
+      await p.fill('#rescue-math input[name="top"]', "5");
+      await p.fill('#rescue-math input[name="bottom"]', "7");
+      await button("Check fraction");
+      await p.fill('#rescue-reason input[name="difference"]', "20");
+      await p.selectOption('#rescue-reason select[name="reason"]', "matched");
+      await button("Check comparison reasoning");
+      assert.match(await text("#rescue-qualification"), /Open · Python/);
+      await button("Implement the sector selector");
+      await p.fill(
+        "textarea",
+        "def choose_sector(weights):\n    if not weights:\n        return None\n    best = 0\n    for i in range(len(weights)):\n        if weights[i] > weights[best]:\n            best = i\n    return best",
+      );
+      await run(/Passed five rescue/);
+      await button("Transfer a negative search update");
+      await p.fill(
+        "textarea",
+        "def remaining_share(weight, searched):\n    if searched == 1:\n        return None\n    return weight / (1 - searched)",
+      );
+      await run(/Passed five rescue/);
+      await click("#close");
+      await p.reload();
+      await click("#rescue");
+      assert.equal(await text("article h3"), "Update after an empty scan");
+      await button("Qualification");
+      assert.match(
+        await text("#rescue-qualification"),
+        /M14 qualification complete/,
+      );
+      await click("#close");
+      await click("#menu");
+      await button("AI Engineering Laboratory");
+      assert.equal(await text("#heading"), "AI Engineering Laboratory");
       assert.deepEqual(errors, []);
       console.log(engine.name(), "passed");
     } finally {

@@ -1,3 +1,4 @@
+import { rescueLab } from "./rescue.js";
 import { trackingLab } from "./tracking.js";
 import { neuralLab } from "./neural.js";
 import { confidenceLab } from "./confidence.js";
@@ -732,6 +733,58 @@ function tracking() {
   });
 }
 $("tracking").onclick = tracking;
+function rescue() {
+  rescueLab({
+    show,
+    body,
+    buttons,
+    log,
+    work,
+    download,
+    onCleanup: (fn) => {
+      cleanup = fn;
+    },
+    resume: p.rescueLesson ?? 0,
+    remember: (stage) => {
+      p.rescueLesson = stage;
+      save();
+    },
+    qualified: () => ({
+      math: p.events.some(
+        (e) =>
+          e.topic === "Rescue qualification mathematics" &&
+          e.kind === "Calculation" &&
+          e.ok,
+      ),
+      ai: p.events.some(
+        (e) =>
+          e.topic === "Rescue qualification reasoning" &&
+          e.kind === "Prediction reasoning" &&
+          e.ok,
+      ),
+      python: p.events.some(
+        (e) =>
+          e.topic === "Rescue implementation" &&
+          e.kind === "Independent coding" &&
+          e.ok,
+      ),
+    }),
+  });
+}
+$("rescue").onclick = rescue;
+function aiLaboratory() {
+  show(
+    "AI Engineering Laboratory",
+    "<p>Choose an experiment and inspect the Python, assumptions and evaluation behind its decisions.</p>",
+  );
+  buttons([
+    ["Probabilistic Machine Learning", classifiers],
+    ["AI Confidence Laboratory", confidence],
+    ["Neural Network Probabilities", neural],
+    ["Tracking Under Uncertainty", tracking],
+    ["Search and Rescue", rescue],
+  ]);
+}
 $("lesson").onclick = () => path();
 $("guide").onclick = () => path(0);
 $("lab").onclick = () => path();
@@ -795,6 +848,8 @@ function work(
     "Choose a drone action by temperature",
     "Repair tracking measurement weight",
     "Normalize a rover position weight",
+    "Implement sector selection",
+    "Transfer a negative search update",
   ];
   show(
     "Python Workshop",
@@ -836,6 +891,8 @@ function work(
         "Two drone actions have raw scores first and second. Define action_probability(first, second, temperature). Divide both scores by temperature, stabilize the exponentials, and return the first action’s softmax probability. Python supplies exp and max. Temperature is positive.",
         "Repair measurement_weight(predicted, likelihood). A cell’s measurement weight is its predicted probability multiplied by the reading likelihood.",
         "Define cell_probability(weight, total). Return a rover cell’s share of the total measurement weight. Return None if the total is zero and the measurement cannot be normalized.",
+        "Define choose_sector(weights). Return the index of the largest probability. For ties return the earliest index. Return None if the list is empty. You can scan the indices or find the maximum and then its first position.",
+        "A field robot found no target in a surveyed zone. Define remaining_share(weight, searched). weight is the old mass of another zone, and searched is the removed mass. Return the updated probability for the other zone, or None if searched was 1.",
       ][task] +
       '<textarea aria-label="Python code" spellcheck="false" autocapitalize="off" autocorrect="off" rows="6" maxlength="800"></textarea><div role="status" id="report"></div>',
   );
@@ -898,6 +955,8 @@ function work(
                 "Neural probability implementation",
                 "Tracking implementation",
                 "Tracking implementation",
+                "Rescue implementation",
+                "Rescue transfer",
               ][task],
               helped
                 ? "Assisted coding"
@@ -931,6 +990,8 @@ function work(
                     "Transfer",
                     "Debugging",
                     "Transfer",
+                    "Independent coding",
+                    "Transfer",
                   ][task],
               ok,
               err,
@@ -946,58 +1007,62 @@ function work(
               (ok
                 ? task === 3
                   ? "Ran locally."
-                  : (task >= 27
-                      ? "Passed five tracking checks."
-                      : task >= 25
-                        ? "Passed five softmax checks."
-                        : task >= 23
-                          ? "Passed five Brier checks."
-                          : task >= 21
-                            ? "Passed four classifier checks."
-                            : task >= 19
-                              ? "Passed four network checks."
-                              : task >= 17
-                                ? "Passed five evidence checks."
-                                : task >= 15
-                                  ? "Passed five estimate checks."
-                                  : task >= 13
-                                    ? "Passed five function checks."
-                                    : task >= 11
-                                      ? "Passed four branch checks."
-                                      : task >= 9
-                                        ? "Passed four frequency checks."
-                                        : task >= 7
-                                          ? "Passed four ratio checks."
-                                          : task >= 4
-                                            ? "Passed five input cases."
-                                            : "Passed 12 seeded checks.") +
+                  : (task >= 29
+                      ? "Passed five rescue checks."
+                      : task >= 27
+                        ? "Passed five tracking checks."
+                        : task >= 25
+                          ? "Passed five softmax checks."
+                          : task >= 23
+                            ? "Passed five Brier checks."
+                            : task >= 21
+                              ? "Passed four classifier checks."
+                              : task >= 19
+                                ? "Passed four network checks."
+                                : task >= 17
+                                  ? "Passed five evidence checks."
+                                  : task >= 15
+                                    ? "Passed five estimate checks."
+                                    : task >= 13
+                                      ? "Passed five function checks."
+                                      : task >= 11
+                                        ? "Passed four branch checks."
+                                        : task >= 9
+                                          ? "Passed four frequency checks."
+                                          : task >= 7
+                                            ? "Passed four ratio checks."
+                                            : task >= 4
+                                              ? "Passed five input cases."
+                                              : "Passed 12 seeded checks.") +
                     (helped ? " Assisted practice." : "")
                 : err +
-                  (task >= 27
-                    ? "\nA predicted mass of 0.5 and likelihood 0.25 yield weight 0.125."
-                    : task >= 25
-                      ? "\nFor equal scores, subtracting the common maximum gives two weights of one. Each probability is one half."
-                      : task >= 23
-                        ? "\nA forecast of 0.5 for a fault has error (0.5 − 1)² = 0.25."
-                        : task >= 21
-                          ? "\nFor classes [Fault, Healthy], the Fault score is at index 0."
-                          : task >= 19
-                            ? "\nRead the outer key first. With prior 0.1 and row probability 0.8, the product is 0.08."
-                            : task >= 17
-                              ? "\nIf the two weighted branches are 0.1 and 0.3, the posterior is 0.1 / 0.4 = 0.25."
-                              : task >= 15
-                                ? "\nWith costs [2, 4] and budget 2, only 4 is over. The estimate is 1 / 2."
-                                : task >= 13
-                                  ? "\nFor a 50% chance of each cost, 0.5 × 2 + 0.5 × 4 returns 3."
-                                  : task >= 11
-                                    ? "\nRead the outer condition first. Follow only the selected branch, then check its inner condition."
-                                    : task >= 9
-                                      ? "\nFor [2, 2], start from zero and count both observations to get {2: 2}."
-                                      : task >= 7
-                                        ? "\nOne completed route out of two gives 1 / 2 = 0.5."
-                                        : task >= 4
-                                          ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
-                                          : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
+                  (task >= 29
+                    ? "\nFor [0.2, 0.6, 0.2], the largest mass is at index 1. After removing mass 0.2, normalize by the remaining 0.8."
+                    : task >= 27
+                      ? "\nA predicted mass of 0.5 and likelihood 0.25 yield weight 0.125."
+                      : task >= 25
+                        ? "\nFor equal scores, subtracting the common maximum gives two weights of one. Each probability is one half."
+                        : task >= 23
+                          ? "\nA forecast of 0.5 for a fault has error (0.5 − 1)² = 0.25."
+                          : task >= 21
+                            ? "\nFor classes [Fault, Healthy], the Fault score is at index 0."
+                            : task >= 19
+                              ? "\nRead the outer key first. With prior 0.1 and row probability 0.8, the product is 0.08."
+                              : task >= 17
+                                ? "\nIf the two weighted branches are 0.1 and 0.3, the posterior is 0.1 / 0.4 = 0.25."
+                                : task >= 15
+                                  ? "\nWith costs [2, 4] and budget 2, only 4 is over. The estimate is 1 / 2."
+                                  : task >= 13
+                                    ? "\nFor a 50% chance of each cost, 0.5 × 2 + 0.5 × 4 returns 3."
+                                    : task >= 11
+                                      ? "\nRead the outer condition first. Follow only the selected branch, then check its inner condition."
+                                      : task >= 9
+                                        ? "\nFor [2, 2], start from zero and count both observations to get {2: 2}."
+                                        : task >= 7
+                                          ? "\nOne completed route out of two gives 1 / 2 = 0.5."
+                                          : task >= 4
+                                            ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
+                                            : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
           );
           if (frames?.length) inspectFrames(frames);
         };
@@ -1016,31 +1081,33 @@ function work(
       () => {
         assisted.add(task);
         report.textContent =
-          task >= 27
-            ? "Multiply for a joint weight. To normalize, divide by the total only when it is positive."
-            : task >= 25
-              ? "Subtract max of the two scaled scores before calling exp. Divide the first weight by the sum of both weights."
-              : task >= 23
-                ? "Subtract the actual label, square the difference with ** 2, and average the two terms when there are two forecasts."
-                : task >= 21
-                  ? "Use classes.index with the target label. Use that position in probabilities and compare the result with >= threshold."
-                  : task >= 19
-                    ? "Look up the row for the given parent, then look up the child state inside that row. Multiply that number by prior."
-                    : task >= 17
-                      ? "Multiply prior by its signal likelihood. Multiply 1 − prior by its likelihood. Divide the first term by their sum, or return None for a zero sum."
-                      : task >= 15
-                        ? "Use > for a strict comparison. Divide the count by len of the list only when it has entries."
-                        : task >= 13
-                          ? "Give the clear outcome the remaining share. Add both weighted costs, then use return so the caller gets the number."
-                          : task >= 11
-                            ? "Follow one path for each Boolean pair. Align each else with the if it belongs to."
-                            : task >= 9
-                              ? "Start with an empty dictionary. The get method should return zero for a new key."
-                              : task >= 7
-                                ? "Divide the matching count by the total count, then print the result."
-                                : task >= 4
-                                  ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
-                                  : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
+          task >= 29
+            ? "For selection, compare positions from left to right and replace the best only for a strictly larger value. For a miss, divide by the surviving mass when positive."
+            : task >= 27
+              ? "Multiply for a joint weight. To normalize, divide by the total only when it is positive."
+              : task >= 25
+                ? "Subtract max of the two scaled scores before calling exp. Divide the first weight by the sum of both weights."
+                : task >= 23
+                  ? "Subtract the actual label, square the difference with ** 2, and average the two terms when there are two forecasts."
+                  : task >= 21
+                    ? "Use classes.index with the target label. Use that position in probabilities and compare the result with >= threshold."
+                    : task >= 19
+                      ? "Look up the row for the given parent, then look up the child state inside that row. Multiply that number by prior."
+                      : task >= 17
+                        ? "Multiply prior by its signal likelihood. Multiply 1 − prior by its likelihood. Divide the first term by their sum, or return None for a zero sum."
+                        : task >= 15
+                          ? "Use > for a strict comparison. Divide the count by len of the list only when it has entries."
+                          : task >= 13
+                            ? "Give the clear outcome the remaining share. Add both weighted costs, then use return so the caller gets the number."
+                            : task >= 11
+                              ? "Follow one path for each Boolean pair. Align each else with the if it belongs to."
+                              : task >= 9
+                                ? "Start with an empty dictionary. The get method should return zero for a new key."
+                                : task >= 7
+                                  ? "Divide the matching count by the total count, then print the result."
+                                  : task >= 4
+                                    ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
+                                    : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
       },
     ],
     ["Lessons", () => path()],
@@ -1147,6 +1214,9 @@ function progress() {
   );
   buttons([
     ["Resume", () => path()],
+    ...(p.rescueLesson === undefined
+      ? []
+      : [["Resume Search and Rescue", rescue]]),
     ...(p.trackingLesson === undefined ? [] : [["Resume tracking", tracking]]),
     ...(p.neuralLesson === undefined
       ? []
@@ -1251,19 +1321,22 @@ $("menu").onclick = () => {
     ],
     ["Learning Progress", progress],
     ["Settings", options],
+    ["AI Engineering Laboratory", aiLaboratory],
+    ["Search and Rescue", rescue],
     [
       "Mission preview",
-      () =>
+      () => {
         show(
-          "Search and Rescue · planned",
-          "Eventually you’ll use uncertain clues to locate a missing spacecraft. First learn how to sample one possibility.",
-        ),
+          "Preview the rescue mission",
+          "<p>Follow a missing probe using uncertain readings and a limited supply of scan credits. The Tracking Under Uncertainty lessons introduce the map before the independent mission.</p>",
+        );
+        buttons([
+          ["Learn tracking first", tracking],
+          ["Open the mission briefing", rescue],
+        ]);
+      },
     ],
   ]);
-  body.insertAdjacentHTML(
-    "beforeend",
-    "<p>Planned · AI Engineering Laboratory and Search and Rescue.</p>",
-  );
 };
 if ("serviceWorker" in navigator)
   navigator.serviceWorker

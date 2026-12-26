@@ -5,7 +5,7 @@
   "scripts": {
     "build": "node build.js",
     "start": "npm run build && python3 -m http.server 8050 --bind 127.0.0.1 -d dist",
-    "test": "npm run build && python3 reference.py --test && python3 repetition_reference.py --test && python3 distribution_reference.py --test && python3 condition_reference.py --test && python3 decision_reference.py --test && python3 monte_reference.py --test && node test.js"
+    "test": "npm run build && python3 reference.py --test && python3 repetition_reference.py --test && python3 distribution_reference.py --test && python3 condition_reference.py --test && python3 decision_reference.py --test && python3 monte_reference.py --test && python3 evidence_reference.py --test && node test.js"
   },
   "devDependencies": {
     "playwright": "^1.66.1",

@@ -1,3 +1,4 @@
+import { evidenceLab } from "./evidence.js";
 import { monteLab } from "./monte.js";
 import { decisionLab } from "./decisions.js";
 import { conditionLab } from "./conditions.js";
@@ -612,6 +613,25 @@ function monteCarlo() {
   });
 }
 $("monte").onclick = monteCarlo;
+function evidence() {
+  evidenceLab({
+    show,
+    body,
+    buttons,
+    log,
+    work,
+    download,
+    onCleanup: (fn) => {
+      cleanup = fn;
+    },
+    resume: p.evidenceLesson ?? 0,
+    remember: (stage) => {
+      p.evidenceLesson = stage;
+      save();
+    },
+  });
+}
+$("evidence").onclick = evidence;
 $("lesson").onclick = () => path();
 $("guide").onclick = () => path(0);
 $("lab").onclick = () => path();
@@ -631,7 +651,9 @@ function work(
               ? "def expected_fuel(storm_chance, clear, storm):\n    clear_chance = 1 - storm_chance\n    print(clear_chance * clear + storm_chance * storm)"
               : task === 15
                 ? 'over = 0\nfor fuel in costs:\n    if fuel >= budget:\n        over += 1\nif len(costs) == 0:\n    print("No trials")\nelse:\n    print(over / len(costs))'
-                : "",
+                : task === 17
+                  ? "def posterior(prior, sensitivity, false_positive):\n    fault_weight = prior * sensitivity\n    healthy_weight = (1 - prior) * false_positive\n    evidence = fault_weight + healthy_weight\n    if evidence == 0:\n        return None\n    return fault_weight / sensitivity"
+                  : "",
 ) {
   const tasks = [
     "Repair",
@@ -651,6 +673,8 @@ function work(
     "Estimate robot travel time",
     "Repair journey estimate",
     "Estimate late deliveries",
+    "Repair Bayesian update",
+    "Update a robot obstacle estimate",
   ];
   show(
     "Python Workshop",
@@ -680,6 +704,8 @@ function work(
         "A delivery robot can take a short time when its path is clear or a longer time when traffic blocks it. Define expected_time(blocked_chance, clear, blocked) and return the weighted travel time. Use the three named parameters in that order.",
         'Python supplies costs and budget. The estimator counts journeys at the budget as over budget. Repair the comparison. Print the over-budget proportion or "No trials" for an empty list.',
         'Python supplies delays and limit for simulated robot deliveries. Write a loop that counts delays strictly greater than limit and prints the sampled proportion. For an empty list print "No trials". len(delays) returns the number of recorded delays.',
+        "Repair posterior(prior, sensitivity, false_positive). This function normalizes by sensitivity instead of the total probability of a warning. Return the updated probability, or None if warnings are impossible. None is Python’s value for an absent result.",
+        "A delivery robot receives a signal about a possible obstacle. Define obstacle_posterior(prior, signal_if_blocked, signal_if_clear). Return the probability the path is blocked after a signal, or None if the signal is impossible. The inputs are shares from zero to one.",
       ][task] +
       '<textarea aria-label="Python code" spellcheck="false" autocapitalize="off" autocorrect="off" rows="6" maxlength="800"></textarea><div role="status" id="report"></div>',
   );
@@ -730,6 +756,8 @@ function work(
                 "Function definitions",
                 "Simulation implementation",
                 "Simulation implementation",
+                "Bayesian implementation",
+                "Bayesian implementation",
               ][task],
               helped
                 ? "Assisted coding"
@@ -751,45 +779,53 @@ function work(
                     "Transfer",
                     "Debugging",
                     "Transfer",
+                    "Debugging",
+                    "Transfer",
                   ][task],
               ok,
               err,
             );
           finish(
-            (task >= 13 && task < 15 ? "Return · " : "Output · ") +
+            ((task >= 13 && task < 15) || task >= 17
+              ? "Return · "
+              : "Output · ") +
               (out || "(none)") +
               "\n" +
               (ok
                 ? task === 3
                   ? "Ran locally."
-                  : (task >= 15
-                      ? "Passed five estimate checks."
-                      : task >= 13
-                        ? "Passed five function checks."
-                        : task >= 11
-                          ? "Passed four branch checks."
-                          : task >= 9
-                            ? "Passed four frequency checks."
-                            : task >= 7
-                              ? "Passed four ratio checks."
-                              : task >= 4
-                                ? "Passed five input cases."
-                                : "Passed 12 seeded checks.") +
+                  : (task >= 17
+                      ? "Passed five evidence checks."
+                      : task >= 15
+                        ? "Passed five estimate checks."
+                        : task >= 13
+                          ? "Passed five function checks."
+                          : task >= 11
+                            ? "Passed four branch checks."
+                            : task >= 9
+                              ? "Passed four frequency checks."
+                              : task >= 7
+                                ? "Passed four ratio checks."
+                                : task >= 4
+                                  ? "Passed five input cases."
+                                  : "Passed 12 seeded checks.") +
                     (helped ? " Assisted practice." : "")
                 : err +
-                  (task >= 15
-                    ? "\nWith costs [2, 4] and budget 2, only 4 is over. The estimate is 1 / 2."
-                    : task >= 13
-                      ? "\nFor a 50% chance of each cost, 0.5 × 2 + 0.5 × 4 returns 3."
-                      : task >= 11
-                        ? "\nRead the outer condition first. Follow only the selected branch, then check its inner condition."
-                        : task >= 9
-                          ? "\nFor [2, 2], start from zero and count both observations to get {2: 2}."
-                          : task >= 7
-                            ? "\nOne completed route out of two gives 1 / 2 = 0.5."
-                            : task >= 4
-                              ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
-                              : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
+                  (task >= 17
+                    ? "\nIf the two weighted branches are 0.1 and 0.3, the posterior is 0.1 / 0.4 = 0.25."
+                    : task >= 15
+                      ? "\nWith costs [2, 4] and budget 2, only 4 is over. The estimate is 1 / 2."
+                      : task >= 13
+                        ? "\nFor a 50% chance of each cost, 0.5 × 2 + 0.5 × 4 returns 3."
+                        : task >= 11
+                          ? "\nRead the outer condition first. Follow only the selected branch, then check its inner condition."
+                          : task >= 9
+                            ? "\nFor [2, 2], start from zero and count both observations to get {2: 2}."
+                            : task >= 7
+                              ? "\nOne completed route out of two gives 1 / 2 = 0.5."
+                              : task >= 4
+                                ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
+                                : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
           );
           if (frames?.length) inspectFrames(frames);
         };
@@ -808,19 +844,21 @@ function work(
       () => {
         assisted.add(task);
         report.textContent =
-          task >= 15
-            ? "Use > for a strict comparison. Divide the count by len of the list only when it has entries."
-            : task >= 13
-              ? "Give the clear outcome the remaining share. Add both weighted costs, then use return so the caller gets the number."
-              : task >= 11
-                ? "Follow one path for each Boolean pair. Align each else with the if it belongs to."
-                : task >= 9
-                  ? "Start with an empty dictionary. The get method should return zero for a new key."
-                  : task >= 7
-                    ? "Divide the matching count by the total count, then print the result."
-                    : task >= 4
-                      ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
-                      : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
+          task >= 17
+            ? "Multiply prior by its signal likelihood. Multiply 1 − prior by its likelihood. Divide the first term by their sum, or return None for a zero sum."
+            : task >= 15
+              ? "Use > for a strict comparison. Divide the count by len of the list only when it has entries."
+              : task >= 13
+                ? "Give the clear outcome the remaining share. Add both weighted costs, then use return so the caller gets the number."
+                : task >= 11
+                  ? "Follow one path for each Boolean pair. Align each else with the if it belongs to."
+                  : task >= 9
+                    ? "Start with an empty dictionary. The get method should return zero for a new key."
+                    : task >= 7
+                      ? "Divide the matching count by the total count, then print the result."
+                      : task >= 4
+                        ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
+                        : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
       },
     ],
     ["Lessons", () => path()],
@@ -866,7 +904,13 @@ function progress() {
                                         ? "\n<b>Estimation mathematics</b>\n"
                                         : i === 38
                                           ? "\n<b>Python simulation</b>\n"
-                                          : "") +
+                                          : i === 41
+                                            ? "\n<b>Bayesian mathematics</b>\n"
+                                            : i === 45
+                                              ? "\n<b>AI evidence reasoning</b>\n"
+                                              : i === 46
+                                                ? "\n<b>Python evidence updates</b>\n"
+                                                : "") +
             t +
             " · " +
             score(p.events, t) +
@@ -894,6 +938,9 @@ function progress() {
   );
   buttons([
     ["Resume", () => path()],
+    ...(p.evidenceLesson === undefined
+      ? []
+      : [["Resume Bayesian evidence", evidence]]),
     ...(p.monteLesson === undefined
       ? []
       : [["Resume Monte Carlo", monteCarlo]]),
@@ -950,6 +997,7 @@ $("menu").onclick = () => {
     ["Conditional Probability", conditions],
     ["Decision Laboratory", decisions],
     ["Monte Carlo Laboratory", monteCarlo],
+    ["Bayesian Evidence Laboratory", evidence],
     ["Python Workshop", () => work()],
     ["Mathematics Workshop", $("math").onclick],
     ["Engineering Challenges", () => work(1)],
@@ -965,6 +1013,7 @@ $("menu").onclick = () => {
           ["Conditional Probability", conditions],
           ["Decision Laboratory", decisions],
           ["Monte Carlo Laboratory", monteCarlo],
+          ["Bayesian Evidence Laboratory", evidence],
         ]);
       },
     ],
@@ -981,7 +1030,7 @@ $("menu").onclick = () => {
   ]);
   body.insertAdjacentHTML(
     "beforeend",
-    "<p>Planned · Evidence Laboratory, AI Engineering Laboratory, AI Confidence Laboratory and Search and Rescue.</p>",
+    "<p>Planned · AI Engineering Laboratory, AI Confidence Laboratory and Search and Rescue.</p>",
   );
 };
 if ("serviceWorker" in navigator)

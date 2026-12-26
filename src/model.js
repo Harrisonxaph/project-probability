@@ -40,6 +40,12 @@ export const topics = [
   "NumPy arrays",
   "Vectorization",
   "Simulation implementation",
+  "Prior probability",
+  "Sensor likelihoods",
+  "Evidence normalization",
+  "Posterior probability",
+  "Sequential evidence",
+  "Bayesian implementation",
 ];
 export const levels = {
   Viewed: 1,
@@ -81,6 +87,10 @@ export function restore(raw) {
       (!Number.isInteger(p.monteLesson) ||
         p.monteLesson < 0 ||
         p.monteLesson > 5)) ||
+    (p.evidenceLesson !== undefined &&
+      (!Number.isInteger(p.evidenceLesson) ||
+        p.evidenceLesson < 0 ||
+        p.evidenceLesson > 5)) ||
     !Array.isArray(p.events) ||
     !p.events.every(
       (e) =>

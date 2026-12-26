@@ -1,4 +1,13 @@
 import {
+  engineCohort,
+  engineDefaults,
+  initialBelief,
+  sensorUpdate,
+  percentage,
+  faultShare,
+  parseRate,
+} from "./src/evidence-model.js";
+import {
   exactOverBudget,
   journeyDefaults,
   simulateJourneys,
@@ -238,6 +247,56 @@ assert(
     wilsonInterval(1, 4)[1] - wilsonInterval(1, 4)[0],
 );
 assert.throws(() => wilsonInterval(0, 0));
+const engines = engineCohort(engineDefaults);
+assert.deepEqual(engines, {
+  fault: 100000,
+  healthy: 9900000,
+  trueWarnings: 95000,
+  falseWarnings: 495000,
+  missed: 5000,
+  clear: 9405000,
+  warnings: 590000,
+  quiet: 9410000,
+});
+assert.equal(parseRate("0.1"), 1);
+for (const input of ["", "101", "-1", "1.01", "NaN", "1e2"])
+  assert.throws(() => parseRate(input));
+const prior = initialBelief(engineDefaults.prevalence);
+const warning = sensorUpdate(prior, engineDefaults, true);
+assert.equal(faultShare(prior), "1.00%");
+assert.equal(faultShare(warning.posterior), "≈ 16.10%");
+assert.equal(
+  percentage(warning.evidenceNumerator, warning.evidenceDenominator),
+  "5.90%",
+);
+const quiet = sensorUpdate(prior, engineDefaults, false);
+assert.equal(faultShare(quiet.posterior), "≈ 0.05%");
+assert.equal(
+  faultShare(sensorUpdate(warning.posterior, engineDefaults, true).posterior),
+  "≈ 78.48%",
+);
+assert.equal(
+  sensorUpdate(warning.posterior, { sensitivity: 0, falsePositive: 0 }, true)
+    .posterior,
+  null,
+);
+assert.equal(
+  sensorUpdate(initialBelief(0), { sensitivity: 1000, falsePositive: 0 }, true)
+    .posterior,
+  null,
+);
+assert.equal(
+  faultShare(sensorUpdate(initialBelief(1000), engineDefaults, true).posterior),
+  "100.00%",
+);
+assert.equal(
+  faultShare(
+    sensorUpdate(prior, { sensitivity: 100, falsePositive: 100 }, true)
+      .posterior,
+  ),
+  "1.00%",
+);
+assert.equal(percentage(0n, 0n), "undefined");
 const server = spawn(
   "python3",
   ["-m", "http.server", "8051", "--bind", "127.0.0.1", "-d", "dist"],
@@ -786,6 +845,91 @@ try {
       await p.reload();
       await click("#monte");
       assert.equal(await text("article h3"), "Put the trial costs in an array");
+      await click("#close");
+      await click("#evidence");
+      await p.selectOption("#evidence-lesson", "3");
+      await button("Step through Python");
+      await p.waitForSelector("#evidence-step");
+      await button("Next");
+      assert.match(await text("#evidence-state"), /true_warnings \(int\)/);
+      await button("Previous");
+      await button("Explore the engine cohort");
+      assert.match(
+        await text("#cohort-result"),
+        /100 faulty and 9,900 healthy/,
+      );
+      assert.match(await text("#cohort-result"), /95 true warnings/);
+      assert.match(await text("#cohort-result"), /495 false warnings/);
+      assert.match(await text("#cohort-result"), /5 missed faults/);
+      assert.match(await text("#cohort-posterior"), /95 \/ 590.*16.10%/);
+      if (engine === chromium) {
+        await p
+          .locator("#cohort-result table")
+          .evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m8-cohort.png" });
+      }
+      await p.fill('#evidence-cohort-form input[name="prevalence"]', "10");
+      await button("Update cohort");
+      assert.match(await text("#cohort-posterior"), /950 \/ 1,400.*67.86%/);
+      await p.fill('#evidence-cohort-form input[name="prevalence"]', "101");
+      await button("Update cohort");
+      assert.match(await text("#cohort-error"), /0 to 100%/);
+      await p.fill('#evidence-cohort-form input[name="prevalence"]', "1");
+      await button("Update cohort");
+      await button("Open sequential updates");
+      await button("Add warning");
+      assert.match(await text("#sequence-posterior"), /16.10%/);
+      await button("Copy the last report");
+      assert.match(await text("#sequence-posterior"), /16.10%/);
+      assert.match(await text("#sequence-result"), /Copied report 1/);
+      await button("Add warning");
+      assert.match(await text("#sequence-posterior"), /78.48%/);
+      if (engine === chromium) {
+        await p
+          .locator("#sequence-result")
+          .evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m8-sequence.png" });
+      }
+      await p.fill('#evidence-sequence-form input[name="sensitivity"]', "0");
+      await p.fill('#evidence-sequence-form input[name="falsePositive"]', "0");
+      await button("Add warning");
+      assert.match(await text("#sequence-result"), /Posterior undefined/);
+      assert(
+        await p.getByRole("button", { name: "Add no warning" }).isDisabled(),
+      );
+      await button("Undo last");
+      assert.match(await text("#sequence-posterior"), /78.48%/);
+      await click("#evidence-history-group summary");
+      const evidenceExport = p.waitForEvent("download");
+      await button("Export report history");
+      assert.equal(
+        (await evidenceExport).suggestedFilename(),
+        "odds-evidence-reports.json",
+      );
+      await button("Restart sequence");
+      assert.match(await text("#sequence-posterior"), /1.00%/);
+      await button("Back to cohort");
+      await button("Check your reasoning");
+      await button("95 / 590");
+      assert.match(await text("article"), /16.10%/);
+      await button("Transfer to Python");
+      await button("Repair Bayesian update");
+      await run(/Normalize using both evidence branches/);
+      await p.fill(
+        "textarea",
+        "def posterior(prior, sensitivity, false_positive):\n    fault = prior * sensitivity\n    total = fault + (1 - prior) * false_positive\n    if total == 0:\n        return None\n    return fault / total",
+      );
+      await run(/Passed five evidence/);
+      await button("Update a robot obstacle estimate");
+      await p.fill(
+        "textarea",
+        "def obstacle_posterior(prior, signal_if_blocked, signal_if_clear):\n    blocked = prior * signal_if_blocked\n    total = blocked + (1 - prior) * signal_if_clear\n    if total == 0:\n        return None\n    return blocked / total",
+      );
+      await run(/Passed five evidence/);
+      await click("#close");
+      await p.reload();
+      await click("#evidence");
+      assert.equal(await text("article h3"), "Update after a warning");
       assert.deepEqual(errors, []);
       console.log(engine.name(), "passed");
     } finally {

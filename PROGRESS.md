@@ -38,3 +38,8 @@ Next milestone is M7, Monte Carlo Laboratory.
 Six lessons teach journey totals, random sampling, repeated estimates, approximate uncertainty and NumPy arrays. The seeded browser simulator compares an estimate with an analytic benchmark, replays journey summaries and exports session history. Optional on-device NumPy runs two array examples and times vectorized and ordinary Python aggregation on identical inputs. Separate Python and browser RNG streams are identified. The workshop checks repair and transfer with empty inputs and values equal to the limit. Mobile checks use browser emulation.
 
 Next milestone is M8, Bayesian Evidence Laboratory.
+
+## M8 Bayesian Evidence Laboratory
+Six lessons introduce base rates, sensitivity, false positives and negatives, Bayesian normalization and sequential updates. Editable assumptions preserve the canonical 95 true warnings and 495 false warnings as the starting example. Learners can compare an independent report with a copied one, inspect exact branch calculations and export a bounded session history. Offline CPython recordings and two local Python tasks cover normalization and impossible evidence. Lesson position persists locally.
+
+Next milestone is M9, Bayesian Networks.

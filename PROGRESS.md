@@ -73,3 +73,6 @@ Next milestone is M14, Spacecraft Search and Rescue.
 The capstone integrates a last known position, estimated movement fuel, clamped drift, intermittent noisy reports, and limited perfect scans. Learners can compare predictions with signal and negative-scan updates, inspect individual cells, and review or export a mission. A matched comparison reports successes, failures, scan counts, intervals and exclusive successes. The local Python workshop independently checks sector selection and a transfer normalization task. Qualification combines separate Python, mathematics and AI reasoning evidence. The AI Engineering Laboratory hub links the completed AI labs.
 
 M0–M14 are implemented. The [release-readiness assessment](RELEASE_READINESS.md) records verification and remaining release checks.
+
+## Post-M14 release review
+The review repaired dialog naming and keyboard focus, query-bearing offline launches, and unnecessary Python runtime downloads after content-only upgrades. Browser verification covers both runtime cache reuse and application-scope isolation. The roadmap remains M0–M14.

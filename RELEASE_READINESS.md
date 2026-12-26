@@ -19,3 +19,10 @@ Model checks cover probability normalization, no-contact behavior, negative evid
 The static build, core offline use, optional local Python, and automated browser paths are suitable for review. The M14 tests cover successful and exhausted missions, replay, serialization, seed properties and all three qualification checks. The browser suite also covers the earlier milestones. Mobile viewport emulation and screenshot review were used. A physical phone and tablet, assistive technology and observed novice learning sessions remain outside this verification. Confirm those before a broad learner rollout.
 
 The application requires no account. Pyodide and scientific dependencies are optional, downloaded on request and subject to browser storage. Runtime eviction can make offline Python unavailable until the next successful download. The mission model is educational and uses a small known grid, synthetic sensor observations and perfect sector scans. Field use would require a separately qualified model and interface.
+
+## Post-M14 review
+Browser checks on the merged curriculum cover keyboard focus on dialog open and screen changes, focus restoration on Escape, and offline launch from the app URL with query parameters. The cache update test serves a second build at the same scope and checks that it can open offline with its previously cached runtime artifact. An unrelated application scope's cache remains untouched.
+
+The split cache layout may require the optional runtime to be cached again once when updating from the earlier combined cache. Subsequent content-only updates can keep compatible runtime assets. User progress is held separately from the service worker caches. The physical-device, assistive-technology and supervised learner checks still apply.
+
+The post-M14 review also checked the Start Here dialog, editable measurements, reliability diagram, tracking rail and rescue map for horizontal overflow across eight phone, tablet and desktop viewport sizes in Chromium and WebKit. These were browser checks on Linux.

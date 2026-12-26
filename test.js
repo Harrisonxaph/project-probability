@@ -1,4 +1,11 @@
 import {
+  crossEntropy,
+  neuralDefaults,
+  sampleTokens,
+  sigmoid,
+  softmax,
+} from "./src/neural-model.js";
+import {
   confidenceData,
   confidenceMetrics,
   reliability,
@@ -501,6 +508,57 @@ assert.deepEqual(
   [0, 1, 1, 0, 0.5],
 );
 assert.equal(reliability([0.8], [1])[0].mean, null);
+const neuralReference = JSON.parse(
+  readFileSync("src/neural-reference.json", "utf8"),
+);
+for (const item of neuralReference.cases) {
+  const prediction = softmax(item.logits, item.temperature);
+  assert(
+    Math.abs(prediction.probabilities.reduce((sum, p) => sum + p, 0) - 1) <
+      1e-12,
+  );
+  for (const [i, p] of prediction.probabilities.entries()) {
+    assert(Math.abs(p - item.softmax[i]) < 1e-12);
+    assert(Math.abs(sigmoid(item.logits[i]) - item.sigmoid[i]) < 1e-12);
+  }
+  assert(
+    Math.abs(
+      crossEntropy(item.logits, item.target, item.temperature) - item.loss,
+    ) < 1e-10,
+  );
+}
+assert.equal(sigmoid(0), 0.5);
+assert.equal(sigmoid(-1000), 0);
+assert.deepEqual(softmax([1000, 1000]).probabilities, [0.5, 0.5]);
+assert.deepEqual(
+  softmax([2, 1, -1]).probabilities,
+  softmax([1000, 999, 997]).probabilities,
+);
+assert(
+  softmax([2, 1], 0.1).probabilities[0] > softmax([2, 1], 1).probabilities[0],
+);
+assert(
+  softmax([2, 1], 5).probabilities[0] < softmax([2, 1], 1).probabilities[0],
+);
+assert.throws(() => softmax([1, 2], 0));
+assert.throws(() => softmax([NaN, 2]));
+assert.throws(() => crossEntropy([1, 2], 2));
+const tokens = sampleTokens({ ...neuralDefaults, size: 100000 });
+assert.deepEqual(tokens, sampleTokens({ ...neuralDefaults, size: 100000 }));
+assert.equal(
+  tokens.counts.reduce((a, b) => a + b),
+  100000,
+);
+assert.deepEqual(
+  sampleTokens({
+    ...neuralDefaults,
+    logits: [1000, -1000, 1000 - 2000, -1000],
+    size: 100,
+  }).counts,
+  [100, 0, 0, 0],
+);
+assert.throws(() => sampleTokens({ ...neuralDefaults, seed: -1 }));
+assert.throws(() => sampleTokens({ ...neuralDefaults, size: 0 }));
 const server = spawn(
   "python3",
   ["-m", "http.server", "8051", "--bind", "127.0.0.1", "-d", "dist"],
@@ -1403,6 +1461,77 @@ try {
       assert.equal(
         await text("article h3"),
         "Penalize being certain and wrong",
+      );
+      await click("#close");
+      await click("#neural");
+      await p.selectOption("#neural-lesson", "3");
+      await button("Step through Python");
+      await p.waitForSelector("#neural-step");
+      assert.match(await text("article"), /with CPU PyTorch 2.9.1/);
+      await button("Next");
+      await button("Next");
+      assert.match(await text("#neural-state"), /Tensor torch.float64.*shape/);
+      await button("Open the next-token lab");
+      assert.match(await text("#neural-distribution-results table"), /64.39%/);
+      await p.fill('#neural-distribution input[name="temperature"]', "0.5");
+      await button("Update probabilities");
+      assert.match(await text("#neural-distribution-results table"), /86.50%/);
+      await p.selectOption('#neural-distribution select[name="target"]', "3");
+      assert.match(await text("#neural-loss"), /return/);
+      if (engine === chromium) {
+        await p
+          .locator("#neural-distribution-results")
+          .evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m12-probabilities.png" });
+      }
+      await button("Sample one token");
+      await p.waitForSelector("#neural-replay");
+      assert.match(await text("#neural-replay"), /1 \/ 1.*The probe will scan/);
+      await p.fill('#neural-sampling input[name="size"]', "100000");
+      await button("Run token batch");
+      await p.waitForFunction(() =>
+        document
+          .querySelector("#neural-samples")
+          .textContent.includes("100,000 draws"),
+      );
+      await button("Fast-forward");
+      assert.match(await text("#neural-replay"), /100000 \/ 100000/);
+      if (engine === chromium) {
+        await p
+          .locator("#neural-samples")
+          .evaluate((el) => el.scrollIntoView({ block: "start" }));
+        await p.screenshot({ path: "docs/m12-sampling.png" });
+      }
+      const samplingExport = p.waitForEvent("download");
+      await button("Export samples");
+      assert.equal(
+        (await samplingExport).suggestedFilename(),
+        "odds-next-token.json",
+      );
+      await button("Explore binary sigmoid");
+      assert.match(await text("#sigmoid-result"), /Fault 50.00%/);
+      await button("Try a very negative score");
+      assert.match(await text("#sigmoid-result"), /Fault 0.00%/);
+      await button("Back to lesson");
+      await button("Repair an unstable softmax");
+      await run(/subtract the largest scaled score/);
+      await p.fill(
+        "textarea",
+        "def first_probability(first, second):\n    high = max(first, second)\n    left = exp(first - high)\n    right = exp(second - high)\n    return left / (left + right)",
+      );
+      await run(/Passed five softmax/);
+      await button("Choose a drone action by temperature");
+      await p.fill(
+        "textarea",
+        "def action_probability(first, second, temperature):\n    first = first / temperature\n    second = second / temperature\n    high = max(first, second)\n    left = exp(first - high)\n    right = exp(second - high)\n    return left / (left + right)",
+      );
+      await run(/Passed five softmax/);
+      await click("#close");
+      await p.reload();
+      await click("#neural");
+      assert.equal(
+        await text("article h3"),
+        "Apply sigmoid and softmax in PyTorch",
       );
       assert.deepEqual(errors, []);
       console.log(engine.name(), "passed");

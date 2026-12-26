@@ -58,3 +58,8 @@ Next milestone is M11, AI Confidence Laboratory.
 Six lessons introduce calibration, reliability diagrams, Brier score, log loss and the separation between training, calibration and final data. Learners can explore overestimation or underestimation offline with ten illustrative cases, then run an optional local study on three disjoint synthetic cohorts. The study compares base logistic, sigmoid-calibrated and isotonic forecasts after a separate final reveal. Endpoint log loss is unclipped and can be infinite. Learners can export the study and practice Python Brier calculations. The final result stays in session memory, and lesson progress persists.
 
 Next milestone is M12, Neural Network Probabilities.
+
+## M12 Neural Network Probabilities
+Seven short lessons teach tensors, sigmoid, stable softmax, cross-entropy, temperature and next-token sampling. The inspector replays genuine CPU PyTorch and CPython results. The offline browser lab accepts authored logits, shows the loss and probability steps, runs reproducible batches, and supports replay and export. Optional local Python practice repairs overflow and transfers the stable calculation to a new pair of actions. Lesson progress persists locally.
+
+Next milestone is M13, Tracking Under Uncertainty.

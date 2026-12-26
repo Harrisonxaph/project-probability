@@ -67,6 +67,14 @@ export const topics = [
   "Calibration methods",
   "Final calibration evaluation",
   "Calibration implementation",
+  "PyTorch tensors",
+  "Sigmoid probability",
+  "Stable softmax",
+  "Tensor probability operations",
+  "Cross-entropy",
+  "Sampling temperature",
+  "Next-token sampling",
+  "Neural probability implementation",
 ];
 export const levels = {
   Viewed: 1,
@@ -124,6 +132,10 @@ export function restore(raw) {
       (!Number.isInteger(p.confidenceLesson) ||
         p.confidenceLesson < 0 ||
         p.confidenceLesson > 5)) ||
+    (p.neuralLesson !== undefined &&
+      (!Number.isInteger(p.neuralLesson) ||
+        p.neuralLesson < 0 ||
+        p.neuralLesson > 6)) ||
     !Array.isArray(p.events) ||
     !p.events.every(
       (e) =>

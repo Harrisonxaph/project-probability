@@ -16,6 +16,14 @@ for (const f of [
   "pyodide-lock.json",
 ])
   cpSync("node_modules/pyodide/" + f, "dist/python/" + f);
+const numpy = JSON.parse(readFileSync("node_modules/pyodide/pyodide-lock.json"))
+  .packages.numpy;
+const wheel = readFileSync("vendor/" + numpy.file_name);
+if (createHash("sha256").update(wheel).digest("hex") !== numpy.sha256)
+  throw new Error(
+    "The bundled NumPy wheel does not match the Pyodide lockfile.",
+  );
+writeFileSync("dist/python/" + numpy.file_name, wheel);
 const files = readdirSync("dist").filter(
   (f) => !["python", "sw.js"].includes(f),
 );

@@ -24,3 +24,6 @@ Only the first group is active. Later tools are curriculum candidates, not depen
 
 ## M4 use
 Python's built-in `statistics.multimode` receives the travel-time list, tallies values and returns every value tied for the highest count. A dictionary frequency table provides an ordinary Python alternative. The lesson uses `math.sqrt` to turn variance back into the original units and `math.exp` to evaluate density at a point. These functions return numbers. Browser arithmetic computes the students' edited examples, and HTML and SVG display the results. SciPy, NumPy and plotting libraries are unnecessary for these small examples.
+
+## M7 use
+NumPy 2.0.2 converts ordinary lists to typed arrays and produces arrays of random draws with PCG64. Array comparisons return Boolean masks. Summing across columns returns one detour count per journey. Compiled array operations can avoid Python iteration overhead at large sizes, with memory allocation and setup costs. Ordinary Python loops express the same calculation and support small hand checks. Pyodide executes both methods in an optional browser worker. HTML shows the returned measurements. This release requires no scientific dependency for the browser-only journey simulator.

@@ -1,3 +1,4 @@
+import { monteLab } from "./monte.js";
 import { decisionLab } from "./decisions.js";
 import { conditionLab } from "./conditions.js";
 import { distributionLab } from "./distribution.js";
@@ -592,6 +593,25 @@ function decisions() {
   });
 }
 $("decisions").onclick = decisions;
+function monteCarlo() {
+  monteLab({
+    show,
+    body,
+    buttons,
+    log,
+    work,
+    download,
+    onCleanup: (fn) => {
+      cleanup = fn;
+    },
+    resume: p.monteLesson ?? 0,
+    remember: (stage) => {
+      p.monteLesson = stage;
+      save();
+    },
+  });
+}
+$("monte").onclick = monteCarlo;
 $("lesson").onclick = () => path();
 $("guide").onclick = () => path(0);
 $("lab").onclick = () => path();
@@ -609,7 +629,9 @@ function work(
             ? 'if first == "Red":\n    if second == "Red":\n        print("Two red")\n    else:\n        print("First blue")\nelse:\n    print("First red only")'
             : task === 13
               ? "def expected_fuel(storm_chance, clear, storm):\n    clear_chance = 1 - storm_chance\n    print(clear_chance * clear + storm_chance * storm)"
-              : "",
+              : task === 15
+                ? 'over = 0\nfor fuel in costs:\n    if fuel >= budget:\n        over += 1\nif len(costs) == 0:\n    print("No trials")\nelse:\n    print(over / len(costs))'
+                : "",
 ) {
   const tasks = [
     "Repair",
@@ -627,6 +649,8 @@ function work(
     "Classify sensor checks",
     "Repair expected fuel",
     "Estimate robot travel time",
+    "Repair journey estimate",
+    "Estimate late deliveries",
   ];
   show(
     "Python Workshop",
@@ -654,6 +678,8 @@ function work(
         'Python provides warning and fault as Boolean values. Print "True warning" if both are True, "False alarm" if warning alone is True, "Missed fault" if fault alone is True, or "Clear" if both are False. Print exactly one label.',
         "The function prints a number, but the mission planner needs it back as a value. Fix expected_fuel(storm_chance, clear, storm) so it returns the weighted fuel estimate.",
         "A delivery robot can take a short time when its path is clear or a longer time when traffic blocks it. Define expected_time(blocked_chance, clear, blocked) and return the weighted travel time. Use the three named parameters in that order.",
+        'Python supplies costs and budget. The estimator counts journeys at the budget as over budget. Repair the comparison. Print the over-budget proportion or "No trials" for an empty list.',
+        'Python supplies delays and limit for simulated robot deliveries. Write a loop that counts delays strictly greater than limit and prints the sampled proportion. For an empty list print "No trials". len(delays) returns the number of recorded delays.',
       ][task] +
       '<textarea aria-label="Python code" spellcheck="false" autocapitalize="off" autocorrect="off" rows="6" maxlength="800"></textarea><div role="status" id="report"></div>',
   );
@@ -702,6 +728,8 @@ function work(
                 "Boolean logic",
                 "Function definitions",
                 "Function definitions",
+                "Simulation implementation",
+                "Simulation implementation",
               ][task],
               helped
                 ? "Assisted coding"
@@ -721,41 +749,47 @@ function work(
                     "Transfer",
                     "Debugging",
                     "Transfer",
+                    "Debugging",
+                    "Transfer",
                   ][task],
               ok,
               err,
             );
           finish(
-            (task >= 13 ? "Return · " : "Output · ") +
+            (task >= 13 && task < 15 ? "Return · " : "Output · ") +
               (out || "(none)") +
               "\n" +
               (ok
                 ? task === 3
                   ? "Ran locally."
-                  : (task >= 13
-                      ? "Passed five function checks."
-                      : task >= 11
-                        ? "Passed four branch checks."
-                        : task >= 9
-                          ? "Passed four frequency checks."
-                          : task >= 7
-                            ? "Passed four ratio checks."
-                            : task >= 4
-                              ? "Passed five input cases."
-                              : "Passed 12 seeded checks.") +
+                  : (task >= 15
+                      ? "Passed five estimate checks."
+                      : task >= 13
+                        ? "Passed five function checks."
+                        : task >= 11
+                          ? "Passed four branch checks."
+                          : task >= 9
+                            ? "Passed four frequency checks."
+                            : task >= 7
+                              ? "Passed four ratio checks."
+                              : task >= 4
+                                ? "Passed five input cases."
+                                : "Passed 12 seeded checks.") +
                     (helped ? " Assisted practice." : "")
                 : err +
-                  (task >= 13
-                    ? "\nFor a 50% chance of each cost, 0.5 × 2 + 0.5 × 4 returns 3."
-                    : task >= 11
-                      ? "\nRead the outer condition first. Follow only the selected branch, then check its inner condition."
-                      : task >= 9
-                        ? "\nFor [2, 2], start from zero and count both observations to get {2: 2}."
-                        : task >= 7
-                          ? "\nOne completed route out of two gives 1 / 2 = 0.5."
-                          : task >= 4
-                            ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
-                            : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
+                  (task >= 15
+                    ? "\nWith costs [2, 4] and budget 2, only 4 is over. The estimate is 1 / 2."
+                    : task >= 13
+                      ? "\nFor a 50% chance of each cost, 0.5 × 2 + 0.5 × 4 returns 3."
+                      : task >= 11
+                        ? "\nRead the outer condition first. Follow only the selected branch, then check its inner condition."
+                        : task >= 9
+                          ? "\nFor [2, 2], start from zero and count both observations to get {2: 2}."
+                          : task >= 7
+                            ? "\nOne completed route out of two gives 1 / 2 = 0.5."
+                            : task >= 4
+                              ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
+                              : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
           );
           if (frames?.length) inspectFrames(frames);
         };
@@ -774,17 +808,19 @@ function work(
       () => {
         assisted.add(task);
         report.textContent =
-          task >= 13
-            ? "Give the clear outcome the remaining share. Add both weighted costs, then use return so the caller gets the number."
-            : task >= 11
-              ? "Follow one path for each Boolean pair. Align each else with the if it belongs to."
-              : task >= 9
-                ? "Start with an empty dictionary. The get method should return zero for a new key."
-                : task >= 7
-                  ? "Divide the matching count by the total count, then print the result."
-                  : task >= 4
-                    ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
-                    : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
+          task >= 15
+            ? "Use > for a strict comparison. Divide the count by len of the list only when it has entries."
+            : task >= 13
+              ? "Give the clear outcome the remaining share. Add both weighted costs, then use return so the caller gets the number."
+              : task >= 11
+                ? "Follow one path for each Boolean pair. Align each else with the if it belongs to."
+                : task >= 9
+                  ? "Start with an empty dictionary. The get method should return zero for a new key."
+                  : task >= 7
+                    ? "Divide the matching count by the total count, then print the result."
+                    : task >= 4
+                      ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
+                      : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
       },
     ],
     ["Lessons", () => path()],
@@ -824,7 +860,13 @@ function progress() {
                                   ? "\n<b>Decision mathematics</b>\n"
                                   : i === 33
                                     ? "\n<b>AI decision engineering</b>\n"
-                                    : "") +
+                                    : i === 34
+                                      ? "\n<b>Simulation engineering</b>\n"
+                                      : i === 36
+                                        ? "\n<b>Estimation mathematics</b>\n"
+                                        : i === 38
+                                          ? "\n<b>Python simulation</b>\n"
+                                          : "") +
             t +
             " · " +
             score(p.events, t) +
@@ -852,6 +894,9 @@ function progress() {
   );
   buttons([
     ["Resume", () => path()],
+    ...(p.monteLesson === undefined
+      ? []
+      : [["Resume Monte Carlo", monteCarlo]]),
     ...(p.decisionLesson === undefined
       ? []
       : [["Resume the Decision Laboratory", decisions]]),
@@ -904,6 +949,7 @@ $("menu").onclick = () => {
     ["Distribution Laboratory", distributions],
     ["Conditional Probability", conditions],
     ["Decision Laboratory", decisions],
+    ["Monte Carlo Laboratory", monteCarlo],
     ["Python Workshop", () => work()],
     ["Mathematics Workshop", $("math").onclick],
     ["Engineering Challenges", () => work(1)],
@@ -918,6 +964,7 @@ $("menu").onclick = () => {
           ["Distribution Laboratory", distributions],
           ["Conditional Probability", conditions],
           ["Decision Laboratory", decisions],
+          ["Monte Carlo Laboratory", monteCarlo],
         ]);
       },
     ],
@@ -934,7 +981,7 @@ $("menu").onclick = () => {
   ]);
   body.insertAdjacentHTML(
     "beforeend",
-    "<p>Planned · Evidence Laboratory, Simulation Chamber, AI Engineering Laboratory, AI Confidence Laboratory and Search and Rescue.</p>",
+    "<p>Planned · Evidence Laboratory, AI Engineering Laboratory, AI Confidence Laboratory and Search and Rescue.</p>",
   );
 };
 if ("serviceWorker" in navigator)

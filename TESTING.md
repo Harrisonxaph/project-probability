@@ -25,3 +25,6 @@ The Python reference check verifies five recordings, including function argument
 
 ## M7 Monte Carlo Laboratory
 The Python reference check verifies four plain CPython recordings. Model checks cover exact benchmark probabilities, boundaries, valid intervals and reproducibility at 100,000 journeys. Browser tests run both local timed kernels on identical input, compare the measured counts with a separate Python RNG stream, rerun cached NumPy offline, inspect an array trace, repair a strict comparison, transfer the estimator to robot delays, export a batch and resume the last lesson. Chromium captures the journey results and NumPy comparison.
+
+## M8 Bayesian Evidence Laboratory
+`python3 evidence_reference.py --test` verifies six reference recordings, including the zero-warning guard. Model tests cover the canonical fleet, likelihood endpoints, warning and quiet posteriors, repeated independent reports and undefined evidence. Browser tests change the prevalence, reject invalid rates, inspect a Python trace, compare a duplicated report with a fresh report, recover from impossible evidence, export history, and run repair and transfer in local Python. Chromium captures the cohort and sequential update at phone width.

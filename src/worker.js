@@ -13,13 +13,19 @@ onmessage = async ({ data }) => {
         await py.runPythonAsync(`
 import ast, random, io, contextlib, json, types, math
 def check_function(tree):
-    name, first, last = ('expected_fuel','storm_chance','storm') if task==13 else ('expected_time','blocked_chance','blocked')
-    hint=f"Define {name}({first}, clear, {last}) and return the weighted number."
+    name, parameters = {
+        13: ('expected_fuel',['storm_chance','clear','storm']),
+        14: ('expected_time',['blocked_chance','clear','blocked']),
+        17: ('posterior',['prior','sensitivity','false_positive']),
+        18: ('obstacle_posterior',['prior','signal_if_blocked','signal_if_clear']),
+    }[task]
+    bayes=task>=17
+    hint=f"Define {name}({', '.join(parameters)}) and return the calculated number."
     if len(tree.body)!=1 or not isinstance(tree.body[0],ast.FunctionDef):
         raise ValueError(hint)
     function=tree.body[0]
     arguments=function.args
-    if (function.name!=name or [arg.arg for arg in arguments.args]!=[first,'clear',last]
+    if (function.name!=name or [arg.arg for arg in arguments.args]!=parameters
         or arguments.defaults or arguments.posonlyargs or arguments.kwonlyargs
         or arguments.vararg or arguments.kwarg or function.decorator_list
         or function.returns or any(arg.annotation for arg in arguments.args)
@@ -28,11 +34,15 @@ def check_function(tree):
     allowed=(ast.Module,ast.FunctionDef,ast.arguments,ast.arg,ast.Assign,ast.Name,
              ast.Load,ast.Store,ast.BinOp,ast.Add,ast.Sub,ast.Mult,ast.Div,ast.Constant,
              ast.Return,ast.Call,ast.Expr)
+    if bayes:
+        allowed+=(ast.If,ast.Compare,ast.Eq)
     for node in ast.walk(tree):
         if not isinstance(node,allowed) or isinstance(node,ast.FunctionDef) and node is not function:
             raise ValueError("Use a short function with numeric assignments and return.")
         if isinstance(node,ast.Name) and node.id.startswith('_'):
             raise ValueError("Use a plain variable name.")
+        if bayes and isinstance(node,ast.Constant) and node.value is None:
+            continue
         if isinstance(node,ast.Constant) and (type(node.value) not in (int,float) or abs(node.value)>10000):
             raise ValueError("Use small numeric values.")
         if isinstance(node,ast.Call) and not (isinstance(node.func,ast.Name) and node.func.id=='print' and len(node.args)<=1):
@@ -42,14 +52,28 @@ def check_function(tree):
     state={'__builtins__':{'print':print}}
     exec(compile(tree,'workshop','exec'),state)
     first_result=''
-    for index,(p,clear,adverse) in enumerate([(0.25,2,10),(0,7,13),(1,4,15),(0.6,9,3),(0.1,0,5)]):
+    cases=[(0.01,0.95,0.05),(0.5,0.4,0.6),(0,1,0),(1,0.4,1),(0.5,0,0)] if bayes else [
+        (0.25,2,10),(0,7,13),(1,4,15),(0.6,9,3),(0.1,0,5)]
+    for index,(p,second,third) in enumerate(cases):
         with contextlib.redirect_stdout(io.StringIO()) as output:
-            result=state[name](p,clear,adverse)
-        expected=(1-p)*clear+p*adverse
+            try:
+                result=state[name](p,second,third)
+            except ZeroDivisionError:
+                return [first_result,False,"Check the evidence denominator before dividing. Return None if it is zero.",[]]
+        if bayes:
+            weight=p*second
+            evidence=weight+(1-p)*third
+            expected=weight/evidence if evidence else None
+        else:
+            expected=(1-p)*second+p*third
         if not index:
             first_result=repr(result)
-        if type(result) not in (int,float) or not math.isclose(result,expected,rel_tol=1e-12,abs_tol=1e-12):
-            return [first_result,False,f"For chance {p}, clear cost {clear} and other cost {adverse}, return {expected}. A print statement sends text to the screen.",[]]
+        correct=result is None if expected is None else (
+            type(result) in (int,float) and math.isclose(result,expected,rel_tol=1e-12,abs_tol=1e-12))
+        if not correct:
+            message=(f"For inputs {p}, {second} and {third}, return {expected}. Normalize using both evidence branches."
+                if bayes else f"For chance {p}, clear cost {second} and other cost {third}, return {expected}. A print statement sends text to the screen.")
+            return [first_result,False,message,[]]
         if output.getvalue():
             return [first_result,False,"Return the number without printing inside the function.",[]]
     return [first_result,True,'',[]]
@@ -58,7 +82,7 @@ def evaluate():
     if len(source)>800:
         raise ValueError("Keep the example under 800 characters.")
     tree=ast.parse(source)
-    if 13<=task<=14:
+    if task in (13,14,17,18):
         return check_function(tree)
     extra=(ast.For,ast.If,ast.Compare,ast.Eq,ast.AugAssign,ast.Add)
     boolean_nodes=(ast.BoolOp,ast.And,ast.Or,ast.UnaryOp,ast.Not)

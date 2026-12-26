@@ -809,3 +809,57 @@ dialog:has(#monte-form) article,
 dialog:has(#monte-benchmark) article {
   white-space: normal;
 }
+#evidence-lesson {
+  display: block;
+  width: 100%;
+  margin-block: 6px;
+}
+.evidence-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 5px 10px;
+  align-items: end;
+}
+.evidence-mix {
+  margin-block: 14px;
+}
+.evidence-bar {
+  height: 12px;
+  border-radius: 6px;
+  background: #327995;
+  overflow: hidden;
+}
+.evidence-bar span {
+  display: block;
+  height: 100%;
+  background: #d99852;
+}
+.evidence-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px 16px;
+  font-size: 13px;
+}
+.evidence-legend span:first-child {
+  color: #ffc98f;
+}
+.evidence-legend span:last-child {
+  color: var(--cyan);
+}
+#cohort-posterior,
+#sequence-posterior {
+  color: var(--cyan);
+  font-weight: 650;
+}
+#cohort-error:empty,
+#sequence-error:empty {
+  display: none;
+}
+#evidence-state {
+  white-space: pre-line;
+}
+dialog:has(#evidence-lesson) article,
+dialog:has(#evidence-cohort-form) article,
+dialog:has(#evidence-sequence-form) article {
+  white-space: normal;
+}

@@ -1,0 +1,529 @@
+{
+  "version": "3.12.14",
+  "recordings": [
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "engines": [
+            "int",
+            "10000"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "engines": [
+            "int",
+            "10000"
+          ],
+          "fault_rate": [
+            "float",
+            "0.01"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "engines": [
+            "int",
+            "10000"
+          ],
+          "fault_rate": [
+            "float",
+            "0.01"
+          ],
+          "faulty": [
+            "float",
+            "100.0"
+          ]
+        },
+        ""
+      ],
+      [
+        5,
+        {
+          "engines": [
+            "int",
+            "10000"
+          ],
+          "fault_rate": [
+            "float",
+            "0.01"
+          ],
+          "faulty": [
+            "float",
+            "100.0"
+          ],
+          "healthy": [
+            "float",
+            "9900.0"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "engines": [
+            "int",
+            "10000"
+          ],
+          "fault_rate": [
+            "float",
+            "0.01"
+          ],
+          "faulty": [
+            "float",
+            "100.0"
+          ],
+          "healthy": [
+            "float",
+            "9900.0"
+          ]
+        },
+        "100.0 9900.0\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "faulty": [
+            "int",
+            "100"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "faulty": [
+            "int",
+            "100"
+          ],
+          "healthy": [
+            "int",
+            "9900"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "faulty": [
+            "int",
+            "100"
+          ],
+          "healthy": [
+            "int",
+            "9900"
+          ],
+          "true_warnings": [
+            "float",
+            "95.0"
+          ]
+        },
+        ""
+      ],
+      [
+        5,
+        {
+          "faulty": [
+            "int",
+            "100"
+          ],
+          "healthy": [
+            "int",
+            "9900"
+          ],
+          "true_warnings": [
+            "float",
+            "95.0"
+          ],
+          "false_warnings": [
+            "float",
+            "495.0"
+          ]
+        },
+        ""
+      ],
+      [
+        6,
+        {
+          "faulty": [
+            "int",
+            "100"
+          ],
+          "healthy": [
+            "int",
+            "9900"
+          ],
+          "true_warnings": [
+            "float",
+            "95.0"
+          ],
+          "false_warnings": [
+            "float",
+            "495.0"
+          ],
+          "missed": [
+            "float",
+            "5.0"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "faulty": [
+            "int",
+            "100"
+          ],
+          "healthy": [
+            "int",
+            "9900"
+          ],
+          "true_warnings": [
+            "float",
+            "95.0"
+          ],
+          "false_warnings": [
+            "float",
+            "495.0"
+          ],
+          "missed": [
+            "float",
+            "5.0"
+          ]
+        },
+        "95.0 495.0 5.0\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "true_warnings": [
+            "int",
+            "95"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "true_warnings": [
+            "int",
+            "95"
+          ],
+          "false_warnings": [
+            "int",
+            "495"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "true_warnings": [
+            "int",
+            "95"
+          ],
+          "false_warnings": [
+            "int",
+            "495"
+          ],
+          "all_warnings": [
+            "int",
+            "590"
+          ]
+        },
+        ""
+      ],
+      [
+        5,
+        {
+          "true_warnings": [
+            "int",
+            "95"
+          ],
+          "false_warnings": [
+            "int",
+            "495"
+          ],
+          "all_warnings": [
+            "int",
+            "590"
+          ],
+          "evidence_probability": [
+            "float",
+            "0.059"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "true_warnings": [
+            "int",
+            "95"
+          ],
+          "false_warnings": [
+            "int",
+            "495"
+          ],
+          "all_warnings": [
+            "int",
+            "590"
+          ],
+          "evidence_probability": [
+            "float",
+            "0.059"
+          ]
+        },
+        "0.059\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "true_warnings": [
+            "int",
+            "95"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "true_warnings": [
+            "int",
+            "95"
+          ],
+          "all_warnings": [
+            "int",
+            "590"
+          ]
+        },
+        ""
+      ],
+      [
+        6,
+        {
+          "true_warnings": [
+            "int",
+            "95"
+          ],
+          "all_warnings": [
+            "int",
+            "590"
+          ]
+        },
+        ""
+      ],
+      [
+        7,
+        {
+          "true_warnings": [
+            "int",
+            "95"
+          ],
+          "all_warnings": [
+            "int",
+            "590"
+          ],
+          "posterior": [
+            "float",
+            "0.16101694915254236"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "true_warnings": [
+            "int",
+            "95"
+          ],
+          "all_warnings": [
+            "int",
+            "590"
+          ],
+          "posterior": [
+            "float",
+            "0.16101694915254236"
+          ]
+        },
+        "0.16101694915254236\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "missed_faults": [
+            "int",
+            "5"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "missed_faults": [
+            "int",
+            "5"
+          ],
+          "quiet_healthy": [
+            "int",
+            "9405"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "missed_faults": [
+            "int",
+            "5"
+          ],
+          "quiet_healthy": [
+            "int",
+            "9405"
+          ],
+          "quiet": [
+            "int",
+            "9410"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "missed_faults": [
+            "int",
+            "5"
+          ],
+          "quiet_healthy": [
+            "int",
+            "9405"
+          ],
+          "quiet": [
+            "int",
+            "9410"
+          ]
+        },
+        "0.0005313496280552603\n"
+      ]
+    ],
+    [
+      [
+        1,
+        {},
+        ""
+      ],
+      [
+        2,
+        {
+          "fault_weight": [
+            "float",
+            "90.25"
+          ]
+        },
+        ""
+      ],
+      [
+        3,
+        {
+          "fault_weight": [
+            "float",
+            "90.25"
+          ],
+          "healthy_weight": [
+            "float",
+            "24.75"
+          ]
+        },
+        ""
+      ],
+      [
+        4,
+        {
+          "fault_weight": [
+            "float",
+            "90.25"
+          ],
+          "healthy_weight": [
+            "float",
+            "24.75"
+          ],
+          "evidence_weight": [
+            "float",
+            "115.0"
+          ]
+        },
+        ""
+      ],
+      [
+        null,
+        {
+          "fault_weight": [
+            "float",
+            "90.25"
+          ],
+          "healthy_weight": [
+            "float",
+            "24.75"
+          ],
+          "evidence_weight": [
+            "float",
+            "115.0"
+          ]
+        },
+        "0.7847826086956522\n"
+      ]
+    ]
+  ]
+}

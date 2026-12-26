@@ -46,3 +46,6 @@ The default test suite checks the lesson source fingerprints, re-executes the pl
 
 ## M14 Spacecraft Search and Rescue
 The CPython fixture check verifies four authored lesson recordings. Model tests cover predicted mass, a negative scan, zero evidence, stationarity after fuel exhaustion, invalid settings, deterministic matched comparisons, bounded histories and perfect signals. In the perfect-signal test the probability-guided policy succeeds on every mission. Browser checks play a successful mission and an exhausted one, inspect map layers and replay, export the mission, compare policies and complete the three qualification checks offline. Chromium captures the mission and matched-results views. See [release readiness](RELEASE_READINESS.md) for the final assessment.
+
+## Release review
+Run `node release-test.js` after the build to check keyboard focus through a dialog transition and back to the opener. The test serves the app at a nested path, caches one optional runtime asset, installs a content-only update, and verifies that the asset and another application scope's cache survive. It also checks offline navigation with query parameters. `WEBKIT=1` runs the same checks in WebKit. The full suite includes these checks.

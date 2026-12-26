@@ -78,6 +78,7 @@ function show(title, html) {
   $("heading").textContent = title;
   body.innerHTML = html;
   if (!dialog.open) dialog.showModal();
+  $("heading").focus({ preventScroll: true });
   dialog.scrollTop = 0;
 }
 $("close").onclick = () => dialog.close();
@@ -1342,7 +1343,16 @@ if ("serviceWorker" in navigator)
   navigator.serviceWorker
     .register("sw.js")
     .then(() => navigator.serviceWorker.ready)
-    .then(() => ($("offline").textContent = "Core available offline"))
+    .then(() => {
+      const setReady = () => {
+        $("offline").textContent = "Core available offline";
+      };
+      if (navigator.serviceWorker.controller) setReady();
+      else
+        navigator.serviceWorker.addEventListener("controllerchange", setReady, {
+          once: true,
+        });
+    })
     .catch(() => ($("offline").textContent = "Offline cache unavailable"));
 function inspectFrames(frames) {
   body.insertAdjacentHTML(

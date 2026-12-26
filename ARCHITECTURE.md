@@ -1,5 +1,5 @@
 # Static architecture
-build.js copies src and pinned interpreter assets to dist. No secrets or backend. The shell fetches records.json before enabling controls. A content-keyed service worker precaches core assets. Runtime requests cache on first use. Keep the worker scope on a dedicated origin. Bump the cache when changing runtime assets.
+build.js copies src and pinned interpreter assets to dist. No secrets or backend. The shell fetches records.json before enabling controls. A content-keyed service worker precaches core assets. Runtime requests cache on first use. The worker scopes its cache names to the application path. Runtime bytes determine the optional cache version.
 
 - index.html and style.css own structure, focus, 44px controls, reduced motion and stacking below 951px. art.js draws inline SVG, with text equivalents.
 - app.js owns session state, dialogs and event wiring. A trial is {experiment, mode, items, seed, value}. A null seed denotes a browser sample. Last 50 session entries are replayable and all export.
@@ -33,3 +33,5 @@ M12 separates authored Python recordings from live browser arithmetic. Five exam
 M13 adds bounded exact-grid and seeded particle tracking. The browser computes at most 35 grid cells and 2,048 particles per update. Each step retains the prediction, likelihood, unnormalized evidence, posterior, and resampled map. The model exposes the first five systematic draws for inspection. Readings are session data and can be undone or exported. The lesson register persists the last lesson.
 
 M14 runs a fictional rescue on the tracked grid using exact probability mass. The scenario generator owns the hidden trajectory and radio reports. Policies receive only the current belief, turn and mission settings. A perfect empty scan filters the selected cell before the next prediction. An optional worker evaluates matched scenarios for up to 10,000 missions. A session can export played turns without revealing the location during active play, and can replay played turns. Qualification is stored as ordinary concept-level evidence in the version 1 learning record.
+
+The release service worker versions lesson files and Python assets separately. Both caches are scoped to this app path. Content-only upgrades retain compatible Python assets and remove superseded core caches for this scope. The root and index document use the cached shell on navigation, including when a query string is present. Python assets cache on request. Cache storage failures fall back to the network while online.

@@ -16,3 +16,6 @@ The Node checks cover exact conversion, display rounding, endpoints, decimal pre
 
 ## M4 Distribution Laboratory
 `python3 distribution_reference.py --test` compares actual CPython line events and stdout for twelve lesson examples. Node verifies ties, empty inputs, bin edges, sample versus population variance, degenerate binomial cases, normalization, and standard normal interval area. The Chromium and WebKit suite opens the lab offline, steps through a trace, edits measurements, checks sample variance and invalid data, changes shape controls using the keyboard, runs frequency repair and transfer code locally, and restores lesson progress after reload. Chromium captures the measurement and normal views.
+
+## M5 Conditional Probability
+The Python reference check verifies six complete recordings, the Boolean type, and the skipped inner branch when the first ball is Blue. Node verifies normalization and both replacement modes, both conditional directions, exact independence, absent events, invalid input and reproducible 100,000-trial draws. Playwright exercises the tree, observed table, export and replay, Python repair and transfer, and lesson resume offline. Chromium captures the tree and sensor table at phone width.

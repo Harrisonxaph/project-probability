@@ -1,3 +1,4 @@
+import { contingency, drawTree, simulation } from "./src/condition-model.js";
 import {
   parseValues,
   describe,
@@ -125,6 +126,38 @@ for (const points of [
 assert(Math.abs(normalArea(-1, 1) - 0.6826894921370859) < 1e-10);
 assert(Math.abs(normalArea(-8, 8) - 1) < 1e-12);
 assert.equal(normalArea(1, 1), 0);
+const hold = drawTree(2, 1, false);
+assert.deepEqual(
+  hold.leaves.map((leaf) => leaf.joint),
+  [2, 2, 2, 0],
+);
+assert.equal(hold.table.bGivenA, 1 / 2);
+assert.equal(hold.table.independent, false);
+const replace = drawTree(2, 1, true);
+assert.deepEqual(
+  replace.leaves.map((leaf) => leaf.joint),
+  [4, 2, 2, 1],
+);
+assert.equal(replace.table.bGivenA, 2 / 3);
+assert.equal(replace.table.independent, true);
+assert.equal(drawTree(0, 2, false).leaves[0].secondCount, null);
+assert.equal(drawTree(0, 2, false).table.bGivenA, null);
+assert.equal(drawTree(0, 1, true).table.independent, true);
+assert.equal(contingency([4, 1, 6, 9]).aGivenB, 0.4);
+assert.equal(contingency([4, 1, 6, 9]).bGivenA, 0.8);
+assert.equal(contingency([0, 0, 0, 0]).independent, null);
+assert.throws(() => contingency([0, -1, 0, 2]));
+assert.throws(() => drawTree(0, 1, false));
+assert.throws(() => drawTree(-1, 2, true));
+const conditionalRun = simulation(2, 1, false, 42, 100000);
+assert.equal(conditionalRun.counts[3], 0);
+assert.equal(
+  conditionalRun.counts.reduce((a, b) => a + b),
+  100000,
+);
+assert.deepEqual(conditionalRun, simulation(2, 1, false, 42, 100000));
+assert.throws(() => simulation(2, 1, false, -1, 10));
+assert.throws(() => simulation(2, 1, false, 0, 100001));
 const server = spawn(
   "python3",
   ["-m", "http.server", "8051", "--bind", "127.0.0.1", "-d", "dist"],
@@ -430,6 +463,76 @@ try {
       await p.reload();
       await click("#distribution");
       assert.equal(await text("article h3"), "Frequency tables");
+      await click("#close");
+      await click("#conditions");
+      await p.selectOption("#condition-lesson", "1");
+      await button("Step through Python");
+      await p.waitForSelector("#condition-step");
+      await button("Next");
+      await button("Next");
+      await button("Next");
+      assert.match(await text("#condition-step"), /False/);
+      while (
+        await p.getByRole("button", { name: "Next", exact: true }).isEnabled()
+      )
+        await button("Next");
+      assert.match(await text("#condition-state"), /Output · First red only/);
+      await button("Explore the draw tree");
+      assert.match(await text("#draw-table"), /2 \/ 4 ≈ 50.00%/);
+      assert.match(await text("#draw-table"), /Dependent/);
+      if (engine === chromium) await p.screenshot({ path: "docs/m5-tree.png" });
+      await p.selectOption("#condition-bag select", "yes");
+      await button("Update draw tree");
+      assert.match(await text("#draw-table"), /4 \/ 6 ≈ 66.67%/);
+      assert.match(await text("#draw-table"), /Independent/);
+      await p.fill('#condition-bag input[name="red"]', "0");
+      await button("Update draw tree");
+      assert.match(await text("#condition-tree"), /conditional undefined/);
+      await p.fill('#condition-bag input[name="red"]', "2");
+      await p.selectOption("#condition-bag select", "no");
+      await button("Update draw tree");
+      await click("#draw-simulation summary");
+      await p.fill('#condition-sim input[name="size"]', "100000");
+      await button("Run draw batch");
+      await p.waitForSelector("[data-replay]");
+      await button("Next draw pair");
+      assert.match(await text("[data-replay]"), /1 \/ 100000/);
+      await button("Fast-forward");
+      assert.match(await text("[data-replay]"), /100000 \/ 100000/);
+      const drawExport = p.waitForEvent("download");
+      await button("Export draw history");
+      assert.equal((await drawExport).suggestedFilename(), "odds-draws.json");
+      await button("Explore sensor readings");
+      assert.match(await text("#sensor-results"), /4 \/ 5 ≈ 80.00%/);
+      assert.match(await text("#sensor-results"), /4 \/ 10 ≈ 40.00%/);
+      if (engine === chromium)
+        await p.screenshot({ path: "docs/m5-sensor.png" });
+      await p.fill('#sensor-form input[name="cell0"]', "0");
+      await p.fill('#sensor-form input[name="cell2"]', "0");
+      await button("Update sensor table");
+      assert.match(await text("#sensor-results"), /undefined/);
+      await button("Check conditional direction");
+      await button("4 / 10");
+      assert.match(await text("article"), /the share is 40%/);
+      await button("Back to sensor readings");
+      await button("Back to lesson");
+      await button("Repair a branch");
+      await run(/First red only once/);
+      await p.fill(
+        "textarea",
+        'if first == "Red":\n    if second == "Red":\n        print("Two red")\n    else:\n        print("First red only")\nelse:\n    print("First blue")',
+      );
+      await run(/Passed four branch/);
+      await button("Classify sensor checks");
+      await p.fill(
+        "textarea",
+        'if warning and fault:\n    print("True warning")\nelif warning:\n    print("False alarm")\nelif fault:\n    print("Missed fault")\nelse:\n    print("Clear")',
+      );
+      await run(/Passed four branch/);
+      await click("#close");
+      await p.reload();
+      await click("#conditions");
+      assert.equal(await text("article h3"), "A check inside a check");
       assert.deepEqual(errors, []);
       console.log(engine.name(), "passed");
     } finally {

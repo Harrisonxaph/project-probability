@@ -1,3 +1,4 @@
+import { conditionLab } from "./conditions.js";
 import { distributionLab } from "./distribution.js";
 import { probabilityCalculator } from "./probability.js";
 import { repetition } from "./repetition.js";
@@ -552,6 +553,25 @@ function distributions() {
   });
 }
 $("distribution").onclick = distributions;
+function conditions() {
+  conditionLab({
+    show,
+    body,
+    buttons,
+    log,
+    work,
+    download,
+    onCleanup: (fn) => {
+      cleanup = fn;
+    },
+    resume: p.conditionLesson ?? 0,
+    remember: (stage) => {
+      p.conditionLesson = stage;
+      save();
+    },
+  });
+}
+$("conditions").onclick = conditions;
 $("lesson").onclick = () => path();
 $("guide").onclick = () => path(0);
 $("lab").onclick = () => path();
@@ -565,7 +585,9 @@ function work(
         ? "probability = total / matches\nprint(probability)"
         : task === 9
           ? "counts = {}\nfor time in times:\n    counts[time] = counts.get(time, 1) + 1\nprint(counts)"
-          : "",
+          : task === 11
+            ? 'if first == "Red":\n    if second == "Red":\n        print("Two red")\n    else:\n        print("First blue")\nelse:\n    print("First red only")'
+            : "",
 ) {
   const tasks = [
     "Repair",
@@ -579,6 +601,8 @@ function work(
     "Route completion",
     "Repair frequency table",
     "Tally football scores",
+    "Repair nested branches",
+    "Classify sensor checks",
   ];
   show(
     "Python Workshop",
@@ -602,6 +626,8 @@ function work(
         "Python provides completed and attempted, the counts of robot routes. Write a program that prints the observed completion share as a decimal. The tests all have at least one attempt.",
         "Python provides times, a list of whole travel times. This frequency table counts each new value one time too many. Repair it so it prints one dictionary.",
         "Python provides goals, a list of goals scored per match. Write a loop that counts how many matches had each score. Print one dictionary. For zero matches, print an empty dictionary.",
+        'Python provides first and second as colour strings. The branches are nested correctly, but two messages are in the wrong branches. Print "Two red" for two Reds, "First red only" for Red then Blue, and "First blue" when the first ball is Blue.',
+        'Python provides warning and fault as Boolean values. Print "True warning" if both are True, "False alarm" if warning alone is True, "Missed fault" if fault alone is True, or "Clear" if both are False. Print exactly one label.',
       ][task] +
       '<textarea aria-label="Python code" spellcheck="false" autocapitalize="off" autocorrect="off" rows="6" maxlength="800"></textarea><div role="status" id="report"></div>',
   );
@@ -634,26 +660,38 @@ function work(
           const helped = assisted.has(task);
           if (task !== 3 && !err.startsWith("Runtime unavailable"))
             log(
-              task >= 9
-                ? "Frequency tables"
-                : task >= 7
-                  ? "Division"
-                  : task >= 4
-                    ? "Loops and counters"
-                    : task === 0
-                      ? 3
-                      : 4,
+              [
+                3,
+                4,
+                4,
+                4,
+                "Loops and counters",
+                "Loops and counters",
+                "Loops and counters",
+                "Division",
+                "Division",
+                "Frequency tables",
+                "Frequency tables",
+                "Nested conditions",
+                "Boolean logic",
+              ][task],
               helped
                 ? "Assisted coding"
-                : ["Debugging", "Independent coding", "Transfer"][
-                    task === 7 || task === 9
-                      ? 0
-                      : task === 8 || task === 10
-                        ? 2
-                        : task >= 4
-                          ? task - 4
-                          : task
-                  ],
+                : [
+                    "Debugging",
+                    "Independent coding",
+                    "Transfer",
+                    "Assisted coding",
+                    "Debugging",
+                    "Independent coding",
+                    "Transfer",
+                    "Debugging",
+                    "Transfer",
+                    "Debugging",
+                    "Transfer",
+                    "Debugging",
+                    "Transfer",
+                  ][task],
               ok,
               err,
             );
@@ -664,22 +702,26 @@ function work(
               (ok
                 ? task === 3
                   ? "Ran locally."
-                  : (task >= 9
-                      ? "Passed four frequency checks."
-                      : task >= 7
-                        ? "Passed four ratio checks."
-                        : task >= 4
-                          ? "Passed five input cases."
-                          : "Passed 12 seeded checks.") +
+                  : (task >= 11
+                      ? "Passed four branch checks."
+                      : task >= 9
+                        ? "Passed four frequency checks."
+                        : task >= 7
+                          ? "Passed four ratio checks."
+                          : task >= 4
+                            ? "Passed five input cases."
+                            : "Passed 12 seeded checks.") +
                     (helped ? " Assisted practice." : "")
                 : err +
-                  (task >= 9
-                    ? "\nFor [2, 2], start from zero and count both observations to get {2: 2}."
-                    : task >= 7
-                      ? "\nOne completed route out of two gives 1 / 2 = 0.5."
-                      : task >= 4
-                        ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
-                        : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
+                  (task >= 11
+                    ? "\nRead the outer condition first. Follow only the selected branch, then check its inner condition."
+                    : task >= 9
+                      ? "\nFor [2, 2], start from zero and count both observations to get {2: 2}."
+                      : task >= 7
+                        ? "\nOne completed route out of two gives 1 / 2 = 0.5."
+                        : task >= 4
+                          ? "\nFor a single Tails, the counter remains zero and print displays 0 once."
+                          : '\nSmaller example · ["A", "B"] holds two separate strings. Edit and retry.')),
           );
           if (frames?.length) inspectFrames(frames);
         };
@@ -698,13 +740,15 @@ function work(
       () => {
         assisted.add(task);
         report.textContent =
-          task >= 9
-            ? "Start with an empty dictionary. The get method should return zero for a new key."
-            : task >= 7
-              ? "Divide the matching count by the total count, then print the result."
-              : task >= 4
-                ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
-                : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
+          task >= 11
+            ? "Follow one path for each Boolean pair. Align each else with the if it belongs to."
+            : task >= 9
+              ? "Start with an empty dictionary. The get method should return zero for a new key."
+              : task >= 7
+                ? "Divide the matching count by the total count, then print the result."
+                : task >= 4
+                  ? "Start at zero. Each match adds one. Remove all leading spaces from the final print line."
+                  : "Import first. Separate quoted strings with commas inside square brackets. Call random.choice with that list, then print the name you assigned.";
       },
     ],
     ["Lessons", () => path()],
@@ -734,7 +778,11 @@ function progress() {
                         ? "\n<b>Python and data</b>\n"
                         : i === 15
                           ? "\n<b>Distribution mathematics</b>\n"
-                          : "") +
+                          : i === 23
+                            ? "\n<b>Python conditions</b>\n"
+                            : i === 25
+                              ? "\n<b>Conditional probability and dependence</b>\n"
+                              : "") +
             t +
             " · " +
             score(p.events, t) +
@@ -762,6 +810,9 @@ function progress() {
   );
   buttons([
     ["Resume", () => path()],
+    ...(p.conditionLesson === undefined
+      ? []
+      : [["Resume conditional probability", conditions]]),
     ...(p.distributionLesson === undefined
       ? []
       : [["Resume distribution lessons", distributions]]),
@@ -806,6 +857,7 @@ $("menu").onclick = () => {
     ["Experiment Laboratory", () => dialog.close()],
     ["Repeated experiments", repeated],
     ["Distribution Laboratory", distributions],
+    ["Conditional Probability", conditions],
     ["Python Workshop", () => work()],
     ["Mathematics Workshop", $("math").onclick],
     ["Engineering Challenges", () => work(1)],
@@ -818,6 +870,7 @@ $("menu").onclick = () => {
           ["Loops and counters", repeated],
           ["Probability Calculator", $("math").onclick],
           ["Distribution Laboratory", distributions],
+          ["Conditional Probability", conditions],
         ]);
       },
     ],

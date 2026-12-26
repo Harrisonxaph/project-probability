@@ -23,3 +23,8 @@ Next milestone is M4, Distribution Laboratory.
 Twelve short lessons introduce Python collections, frequency tables, histograms, descriptive statistics and distribution shapes. Editable measurements support empty data, ties and population and sample spread. Uniform and binomial use discrete mass. Normal shows continuous density and computed interval area. Learners can inspect an actual CPython recording for every lesson and run frequency repair and transfer code locally. The last lesson resumes from version 1 progress. Measurement edits are session data, and normal area is numeric. Mobile checks use browser emulation.
 
 Next milestone is M5, Conditional Probability.
+
+## M5 Conditional Probability
+Six lessons connect Boolean logic and nested conditions to labelled draw trees, exact joint paths, both conditional directions and independence. Sensor counts provide a second context for contingency tables. The browser sampler supports seeded batches and replay. Learners can repair a nested Python branch locally and transfer the logic to classifying fictional sensor checks. Lesson position persists locally. Mobile checks use browser emulation.
+
+Next milestone is M6, Decision Laboratory.

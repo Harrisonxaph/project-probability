@@ -17,9 +17,10 @@ def evaluate():
         raise ValueError("Keep the example under 800 characters.")
     tree=ast.parse(source)
     extra=(ast.For,ast.If,ast.Compare,ast.Eq,ast.AugAssign,ast.Add)
+    boolean_nodes=(ast.BoolOp,ast.And,ast.Or,ast.UnaryOp,ast.Not)
     dictionary_nodes=(ast.Dict,ast.Subscript)
     for node in ast.walk(tree):
-        if not isinstance(node,(ast.Module,ast.Import,ast.alias,ast.Name,ast.Load,ast.Store,ast.Assign,ast.Call,ast.Expr,ast.List,ast.BinOp,ast.Div,ast.Constant,ast.Attribute)+(extra if task>=3 else ())+(dictionary_nodes if task>=9 else ())):
+        if not isinstance(node,(ast.Module,ast.Import,ast.alias,ast.Name,ast.Load,ast.Store,ast.Assign,ast.Call,ast.Expr,ast.List,ast.BinOp,ast.Div,ast.Constant,ast.Attribute)+(extra if task>=3 else ())+(dictionary_nodes if 9<=task<=10 else ())+(boolean_nodes if task>=11 else ())):
             raise ValueError("Use simple assignments, lists, imports and calls in this workshop.")
         if isinstance(node,ast.AugAssign) and not (
             isinstance(node.target,ast.Name) and isinstance(node.value,ast.Constant)
@@ -39,7 +40,7 @@ def evaluate():
             raise ValueError("Use literal values inside your list here.")
         if isinstance(node,ast.alias) and (node.name!='random' or node.asname):
             raise ValueError("Only import random here.")
-        if isinstance(node,ast.Name) and (node.id.startswith('_') or isinstance(node.ctx,ast.Store) and (node.id in ('print','random','range','flips','readings','times','goals') or task>=7 and node.id in ('matches','total','completed','attempted'))):
+        if isinstance(node,ast.Name) and (node.id.startswith('_') or isinstance(node.ctx,ast.Store) and (node.id in ('print','random','range','flips','readings','times','goals') or task>=7 and node.id in ('matches','total','completed','attempted') or task>=11 and node.id in ('first','second','warning','fault'))):
             raise ValueError("Choose a plain variable name such as result.")
         if isinstance(node,ast.Assign) and any(not isinstance(t,(ast.Name,ast.Subscript) if task>=9 else ast.Name) for t in node.targets):
             raise ValueError("Assign to a variable name.")
@@ -60,9 +61,10 @@ def evaluate():
     cases = [[other,target,target],[],[other]*3,[target]*4,[target,other]]
     ratio_cases = [(1,2),(2,3),(0,4),(5,5)]
     frequency_cases = [[1,1,2,4],[],[3,3,3],[0,3,1,0,3,0]]
-    if (4<=task<=6 or task>=9) and not any(isinstance(n,ast.For) for n in tree.body):
+    if (4<=task<=6 or 9<=task<=10) and not any(isinstance(n,ast.For) for n in tree.body):
         raise ValueError("Use a for loop to visit each entry.")
-    for seed in range(len(frequency_cases) if task>=9 else len(ratio_cases) if task>=7 else len(cases) if task>=4 else 12):
+    branch_cases=[(True,True),(True,False),(False,True),(False,False)]
+    for seed in range(len(branch_cases) if task>=11 else len(frequency_cases) if task>=9 else len(ratio_cases) if task>=7 else len(cases) if task>=4 else 12):
         rng=random.Random(seed)
         calls=[]
         def choose(values):
@@ -76,7 +78,13 @@ def evaluate():
                 raise ValueError("Use a whole number from 0 to 20 for range.")
             return range(n)
         state={'__builtins__':{'print':print,'range':small_range,'__import__':lambda *args:module}}
-        if task>=9:
+        if task>=11:
+            left,right=branch_cases[seed]
+            if task==11:
+                state.update(first='Red' if left else 'Blue', second='Red' if right else 'Blue')
+            else:
+                state.update(warning=left,fault=right)
+        elif task>=9:
             observations=frequency_cases[seed]
             state['times' if task==9 else 'goals']=list(observations)
         elif task>=7:
@@ -95,6 +103,12 @@ def evaluate():
             first=output.getvalue()
         if task==3:
             break
+        if task>=11:
+            expected=('Two red','First red only','First blue','First blue') if task==11 else ('True warning','False alarm','Missed fault','Clear')
+            if output.getvalue()!=expected[seed]+chr(10):
+                inputs=f"first={state['first']}, second={state['second']}" if task==11 else f"warning={left}, fault={right}"
+                return [first,False,f"For {inputs}, print {expected[seed]} once.",frames]
+            continue
         if task>=9:
             expected={value: observations.count(value) for value in observations}
             try:

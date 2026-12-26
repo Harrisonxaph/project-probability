@@ -11,7 +11,7 @@ With Node 24 and Python 3.12 on PATH as python3, run `npm ci` and `npm start`. O
 
 Wait for the offline indicator. Run one workshop example while connected to cache the optional local interpreter. Browser storage can be cleared or evicted, especially in private mode. Export JSON regularly. History is per session.
 
-Read [architecture](ARCHITECTURE.md), [validation](TESTING.md), [scope](PROGRESS.md) and [milestones](ROADMAP.md). M0 through M4.
+Read [architecture](ARCHITECTURE.md), [validation](TESTING.md), [scope](PROGRESS.md) and [milestones](ROADMAP.md). M0 through M5.
 
 ## Repeated experiments
 Open **Repeated experiments** for three loop lessons, a ten-flip CPython recording, seeded browser batches and independent tally exercises. See the [phone batch view](docs/m2-batch.png).
@@ -21,3 +21,6 @@ Open **Inspect the maths** or **Mathematics Workshop** to convert between fracti
 
 ## Distribution Laboratory
 Open **Distribution Laboratory** for twelve short lessons, editable robot measurements, three probability models and Python frequency exercises. [Measurement explorer](docs/m4-measurements.png) · [Normal distribution](docs/m4-normal.png)
+
+## Conditional Probability
+Open **Conditional Probability** to compare coloured draws with and without replacement, explore both directions of a fictional sensor table, and inspect Python branches. [Draw tree](docs/m5-tree.png) · [Sensor table](docs/m5-sensor.png)
